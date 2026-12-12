@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "993730869328",
+    "project_id": "merchant-tracker-f1354",
+    "storage_bucket": "merchant-tracker-f1354.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:993730869328:android:35a06b445e81a5fc75f955",
+        "android_client_info": {
+          "package_name": "com.levindu.merchant_tracker"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBXny63JBupbFoHRhC36F94XDCxlrs_TM4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
