@@ -158,6 +158,28 @@ abstract final class AppSizes {
 
   /// The receipt illustration beside the order ID.
   static const double orderIllustration = 72;
+
+  /// Actor avatar on the history and invoice timelines.
+  static const double actorAvatar = 34;
+
+  /// Border of the actor avatar.
+  static const double actorAvatarBorder = 2;
+
+  /// Height of the activity tab indicator.
+  static const double tabIndicator = 3;
+
+  /// Activity tab content: room above the first step, and at the bottom
+  /// for the Add remark button.
+  static const activityListPadding = EdgeInsets.fromLTRB(0, 40, 16, 96);
+
+  /// Remark label column ("Remarked By"), so every colon lines up.
+  static const double remarkLabelWidth = 100;
+
+  /// Remark colon column.
+  static const double remarkColonWidth = 20;
+
+  /// Space between remark rows.
+  static const double remarkRowGap = 6;
 }
 
 /// Shadows from the Figma frames.

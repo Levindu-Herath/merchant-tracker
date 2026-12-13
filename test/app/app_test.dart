@@ -9,14 +9,20 @@ import 'package:merchant_tracker/features/auth/presentation/pages/login_page.dar
 import 'package:merchant_tracker/features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import 'package:merchant_tracker/features/dashboard/presentation/cubit/status_stats_cubit.dart';
 import 'package:merchant_tracker/features/orders/domain/order.dart';
+import 'package:merchant_tracker/features/orders/domain/order_event.dart';
 import 'package:merchant_tracker/features/orders/domain/order_page.dart';
 import 'package:merchant_tracker/features/orders/domain/order_repository.dart';
 import 'package:merchant_tracker/features/orders/domain/order_status.dart';
 import 'package:merchant_tracker/features/orders/domain/order_summary.dart';
 import 'package:merchant_tracker/features/orders/presentation/bloc/order_list_bloc.dart';
+import 'package:merchant_tracker/features/orders/presentation/cubit/invoice_history_cubit.dart';
 import 'package:merchant_tracker/features/orders/presentation/cubit/order_details_cubit.dart';
+import 'package:merchant_tracker/features/orders/presentation/cubit/order_history_cubit.dart';
 import 'package:merchant_tracker/features/orders/presentation/cubit/order_summary_cubit.dart';
+import 'package:merchant_tracker/features/orders/presentation/pages/order_activity_page.dart';
 import 'package:merchant_tracker/features/orders/presentation/pages/order_details_page.dart';
+import 'package:merchant_tracker/features/remarks/domain/remark_repository.dart';
+import 'package:merchant_tracker/features/remarks/presentation/cubit/remarks_cubit.dart';
 import 'package:merchant_tracker/features/orders/presentation/pages/my_orders_page.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -24,6 +30,8 @@ import '../features/auth/auth_fixtures.dart';
 import '../features/dashboard/dashboard_fixtures.dart';
 
 class _MockOrderRepository extends Mock implements OrderRepository {}
+
+class _MockRemarkRepository extends Mock implements RemarkRepository {}
 
 void main() {
   late MockAuthRepository repo;
@@ -81,6 +89,24 @@ void main() {
         ),
       ),
     );
+    when(() => orders.getHistory('CF0003034')).thenAnswer(
+      (_) async => Ok([
+        OrderEvent(
+          status: OrderStatus.delivered,
+          note: 'Collected COD Rs. 250.00',
+          actorName: 'Demo Admin',
+          actorRole: 'Super Admin',
+          createdAt: DateTime.utc(2023, 6, 2, 9, 19),
+        ),
+      ]),
+    );
+    when(() => orders.getInvoices('CF0003034'))
+        .thenAnswer((_) async => const Ok([]));
+    when(() => orders.watchEvents('CF0003034'))
+        .thenAnswer((_) => const Stream.empty());
+    final remarks = _MockRemarkRepository();
+    when(() => remarks.watchRemarks('CF0003034'))
+        .thenAnswer((_) => Stream.value(const Ok([])));
     when(() => orders.getOrder('CF0003034')).thenAnswer(
       (_) async => Ok(
         Order(
@@ -110,7 +136,10 @@ void main() {
     getIt
       ..registerFactory(() => OrderSummaryCubit(orders))
       ..registerFactory(() => OrderListBloc(orders))
-      ..registerFactory(() => OrderDetailsCubit(orders));
+      ..registerFactory(() => OrderDetailsCubit(orders))
+      ..registerFactory(() => OrderHistoryCubit(orders))
+      ..registerFactory(() => InvoiceHistoryCubit(orders))
+      ..registerFactory(() => RemarksCubit(remarks));
   });
 
   testWidgets('signed out lands on login, sign in opens the dashboard, '
@@ -156,8 +185,12 @@ void main() {
     await tester.tap(find.byKey(OrderDetailsPage.activityKey));
     await tester.pumpAndSettle();
     expect(find.byType(TabBar), findsOneWidget);
+    expect(find.text('DELIVERED'), findsOneWidget);
+    await tester.tap(find.text('General Remark'));
+    await tester.pumpAndSettle();
+    expect(find.text('No remarks yet. Add the first one.'), findsOneWidget);
 
-    await tester.pageBack();
+    await tester.tap(find.byKey(OrderActivityPage.closeKey));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(OrderDetailsPage.closeKey));
     await tester.pumpAndSettle();
