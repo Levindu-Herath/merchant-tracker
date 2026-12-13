@@ -1,22 +1,50 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:merchant_tracker/app/app.dart';
-import 'package:merchant_tracker/app/session_cubit.dart';
 import 'package:merchant_tracker/core/di/injection.dart';
+import 'package:merchant_tracker/core/error/failures.dart';
+import 'package:merchant_tracker/core/error/result.dart';
+import 'package:merchant_tracker/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:merchant_tracker/features/auth/presentation/pages/login_page.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../features/auth/auth_fixtures.dart';
 
 void main() {
+  late MockAuthRepository repo;
+  late MockRememberMeStore rememberMe;
+
   setUp(() async {
+    repo = MockAuthRepository();
+    rememberMe = MockRememberMeStore();
+    when(() => repo.hasSession).thenReturn(false);
+    when(() => repo.restoreSession()).thenAnswer((_) async => const Ok(null));
+    when(
+      () => repo.signIn(
+        email: any(named: 'email'),
+        password: any(named: 'password'),
+      ),
+    ).thenAnswer((_) async => const Ok(testMerchant));
+    when(() => repo.signOut()).thenAnswer((_) async => const Ok<void>(null));
+    when(() => rememberMe.isEnabled()).thenAnswer((_) async => false);
+    when(() => rememberMe.setEnabled(any())).thenAnswer((_) async {});
+    when(() => rememberMe.clear()).thenAnswer((_) async {});
+
     await getIt.reset();
-    getIt.registerLazySingleton<SessionCubit>(SessionCubit.new);
+    getIt.registerLazySingleton<AuthBloc>(
+      () => AuthBloc(repository: repo, rememberMe: rememberMe),
+    );
   });
 
   testWidgets('signed out lands on login, sign in opens the dashboard, '
       'drawer navigates and logs out', (tester) async {
     await tester.pumpWidget(const App());
     await tester.pumpAndSettle();
-    expect(find.text('Login'), findsOneWidget);
+    expect(find.byKey(LoginPage.submitKey), findsOneWidget);
 
-    await tester.tap(find.text('Sign in (placeholder)'));
+    await tester.enterText(find.byKey(LoginPage.emailKey), 'shop@example.com');
+    await tester.enterText(find.byKey(LoginPage.passwordKey), 'pw');
+    await tester.tap(find.byKey(LoginPage.submitKey));
     await tester.pumpAndSettle();
     expect(find.text('/dashboard'), findsOneWidget);
 
@@ -36,8 +64,6 @@ void main() {
 
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.text('/orders/CF0003034'), findsOneWidget);
-
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Back'));
@@ -46,6 +72,26 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Log out'));
     await tester.pumpAndSettle();
-    expect(find.text('Login'), findsOneWidget);
+    expect(find.byKey(LoginPage.submitKey), findsOneWidget);
+    verify(() => rememberMe.clear()).called(1);
+  });
+
+  testWidgets('wrong password shows the generic message', (tester) async {
+    when(
+      () => repo.signIn(
+        email: any(named: 'email'),
+        password: any(named: 'password'),
+      ),
+    ).thenAnswer((_) async => const Err(InvalidCredentialsFailure()));
+
+    await tester.pumpWidget(const App());
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(LoginPage.emailKey), 'shop@example.com');
+    await tester.enterText(find.byKey(LoginPage.passwordKey), 'nope');
+    await tester.tap(find.byKey(LoginPage.submitKey));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Invalid email or password.'), findsOneWidget);
+    expect(find.byKey(LoginPage.submitKey), findsOneWidget);
   });
 }

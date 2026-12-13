@@ -4,33 +4,73 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get_it/get_it.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../app/session_cubit.dart';
+import '../../features/auth/data/auth_remote_data_source.dart';
+import '../../features/auth/data/auth_repository_impl.dart';
+import '../../features/auth/domain/auth_repository.dart';
+import '../../features/auth/presentation/bloc/auth_bloc.dart';
+import '../../features/auth/presentation/cubit/forgot_password_cubit.dart';
 import '../config/env.dart';
+import '../error/result.dart';
 import '../network/dio_client.dart';
 import '../services/notification_service.dart';
+import '../services/remember_me_store.dart';
 
 /// The app's service locator.
 final GetIt getIt = GetIt.instance;
 
 /// Registers every dependency. Call once, after Firebase is initialised.
 ///
-/// Singletons: Firebase clients, Dio, services and the app-wide session.
-/// Screen Cubits are registered with `registerFactory` as features arrive.
+/// Singletons: Firebase clients, Dio, data sources, repositories, services
+/// and [AuthBloc] (the app-wide session). Screen Cubits are registered with
+/// `registerFactory` as features arrive.
 void configureDependencies() {
   getIt
+    // Firebase
     ..registerLazySingleton<FirebaseAuth>(() => FirebaseAuth.instance)
     ..registerLazySingleton<FirebaseFirestore>(() => FirebaseFirestore.instance)
     ..registerLazySingleton<FirebaseMessaging>(() => FirebaseMessaging.instance)
+    // Auth
+    ..registerLazySingleton<AuthRemoteDataSource>(
+      () => FirebaseAuthRemoteDataSource(
+        getIt<FirebaseAuth>(),
+        getIt<FirebaseFirestore>(),
+      ),
+    )
+    ..registerLazySingleton<AuthRepository>(
+      () => AuthRepositoryImpl(getIt<AuthRemoteDataSource>()),
+    )
+    ..registerLazySingleton<RememberMeStore>(
+      () => RememberMeStore(SharedPreferencesAsync()),
+    )
+    ..registerLazySingleton<AuthBloc>(
+      () => AuthBloc(
+        repository: getIt<AuthRepository>(),
+        rememberMe: getIt<RememberMeStore>(),
+      ),
+    )
+    ..registerFactory<ForgotPasswordCubit>(
+      () => ForgotPasswordCubit(getIt<AuthRepository>()),
+    )
+    // Network
     ..registerLazySingleton<Dio>(
       () => createDio(
         baseUrl: Env.mockBaseUrl,
-        tokenProvider: ({bool forceRefresh = false}) async =>
-            getIt<FirebaseAuth>().currentUser?.getIdToken(forceRefresh),
+        tokenProvider: ({bool forceRefresh = false}) async {
+          final result = await getIt<AuthRepository>().currentIdToken(
+            forceRefresh: forceRefresh,
+          );
+          return switch (result) {
+            Ok(:final value) => value,
+            Err() => null,
+          };
+        },
+        onSessionExpired: () => getIt<AuthBloc>().add(const SessionExpired()),
       ),
     )
+    // Services
     ..registerLazySingleton<NotificationService>(
       () => NotificationService(FlutterLocalNotificationsPlugin()),
-    )
-    ..registerLazySingleton<SessionCubit>(SessionCubit.new);
+    );
 }

@@ -3,10 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/router.dart';
-import '../../app/session_cubit.dart';
 import '../../app/theme/app_theme.dart';
 import '../../app/theme/colors.dart';
 import '../../app/theme/text_styles.dart';
+import '../../features/auth/presentation/bloc/auth_bloc.dart';
 
 /// The navigation drawer behind the Figma hamburger menu.
 class AppDrawer extends StatelessWidget {
@@ -57,7 +57,7 @@ class AppDrawer extends StatelessWidget {
               title: const Text('Log out'),
               onTap: () {
                 Navigator.of(context).pop();
-                context.read<SessionCubit>().signOut();
+                context.read<AuthBloc>().add(const LogoutRequested());
               },
             ),
           ],
