@@ -17,6 +17,13 @@ import '../../features/dashboard/data/dashboard_repository_impl.dart';
 import '../../features/dashboard/domain/dashboard_repository.dart';
 import '../../features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import '../../features/dashboard/presentation/cubit/status_stats_cubit.dart';
+import '../../features/orders/data/order_live_data_source.dart';
+import '../../features/orders/data/order_remote_data_source.dart';
+import '../../features/orders/data/order_repository_impl.dart';
+import '../../features/orders/domain/order_repository.dart';
+import '../../features/orders/presentation/bloc/order_list_bloc.dart';
+import '../../features/orders/presentation/cubit/order_details_cubit.dart';
+import '../../features/orders/presentation/cubit/order_summary_cubit.dart';
 import '../config/env.dart';
 import '../error/result.dart';
 import '../network/dio_client.dart';
@@ -97,6 +104,28 @@ void configureDependencies() {
     )
     ..registerFactory<StatusStatsCubit>(
       () => StatusStatsCubit(getIt<DashboardRepository>()),
+    )
+    // Orders
+    ..registerLazySingleton<OrderRemoteDataSource>(
+      () => DioOrderRemoteDataSource(getIt<Dio>()),
+    )
+    ..registerLazySingleton<OrderLiveDataSource>(
+      () => FirestoreOrderLiveDataSource(getIt<FirebaseFirestore>()),
+    )
+    ..registerLazySingleton<OrderRepository>(
+      () => OrderRepositoryImpl(
+        remote: getIt<OrderRemoteDataSource>(),
+        live: getIt<OrderLiveDataSource>(),
+      ),
+    )
+    ..registerFactory<OrderSummaryCubit>(
+      () => OrderSummaryCubit(getIt<OrderRepository>()),
+    )
+    ..registerFactory<OrderListBloc>(
+      () => OrderListBloc(getIt<OrderRepository>()),
+    )
+    ..registerFactory<OrderDetailsCubit>(
+      () => OrderDetailsCubit(getIt<OrderRepository>()),
     )
     // Services
     ..registerLazySingleton<NotificationService>(

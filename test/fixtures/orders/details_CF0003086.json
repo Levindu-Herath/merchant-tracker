@@ -1,0 +1,25 @@
+{
+  "data": {
+    "id": "CF0003086",
+    "status": "delivered",
+    "codCents": 9698000,
+    "deliveryChargeCents": 45000,
+    "weightKg": 0.7,
+    "createdAt": "2026-12-06T12:34:24Z",
+    "merchant": {
+      "name": "Iphone Store",
+      "code": "MC-0002",
+      "pickupAddress": "280, Duplication Road, Colombo 03",
+      "originCity": "Colombo 03",
+      "originWarehouse": "Colombo Central Hub"
+    },
+    "customer": {
+      "name": "Ms. Gayani Perera",
+      "city": "Batticaloa",
+      "email": "gayani.perera35@example.com",
+      "phone": "0770002809",
+      "destinationCity": "Batticaloa",
+      "destinationWarehouse": "Batticaloa Hub"
+    }
+  }
+}

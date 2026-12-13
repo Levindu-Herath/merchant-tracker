@@ -58,6 +58,9 @@ abstract final class AppColors {
   /// Labels under the Dashboard numbers (Figma #6C6868).
   static const statLabel = Color(0xFF6C6868);
 
+  /// Labels on the My Orders tiles (Figma #7C7070).
+  static const tileLabel = Color(0xFF7C7070);
+
   /// Status Statistics row text (Figma #606060).
   static const rowText = Color(0xFF606060);
 
@@ -84,6 +87,15 @@ abstract final class AppColors {
 
   /// Shimmer highlight.
   static const shimmerHighlight = Color(0xFFF7F9FC);
+
+  /// Dims the screen behind the order details sheet.
+  static const scrim = Color(0x66708090);
+
+  /// Order details timeline line and dots.
+  static const timeline = Color(0xFF4DC0EB);
+
+  /// Background of the order ID chip on the details sheet.
+  static const idChip = Color(0xFFF3F6FD);
 
   static const error = Color(0xFFD64545);
 

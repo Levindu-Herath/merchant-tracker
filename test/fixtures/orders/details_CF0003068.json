@@ -1,0 +1,25 @@
+{
+  "data": {
+    "id": "CF0003068",
+    "status": "draft",
+    "codCents": 599000,
+    "deliveryChargeCents": 45000,
+    "weightKg": 0.27,
+    "createdAt": "2026-12-13T01:42:59Z",
+    "merchant": {
+      "name": "Iphone Store",
+      "code": "MC-0002",
+      "pickupAddress": "280, Duplication Road, Colombo 03",
+      "originCity": "Colombo 03",
+      "originWarehouse": "Colombo Central Hub"
+    },
+    "customer": {
+      "name": "Mr. Tharindu Sivakumar",
+      "city": "Polonnaruwa",
+      "email": "tharindu.sivakumar82@example.com",
+      "phone": "0720003057",
+      "destinationCity": "Polonnaruwa",
+      "destinationWarehouse": "Trincomalee Hub"
+    }
+  }
+}

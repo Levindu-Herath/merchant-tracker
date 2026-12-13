@@ -32,4 +32,8 @@ abstract final class AppAssets {
 
   /// "Delivery Charge" tile on an expanded status row (Figma icons8 cash).
   static const statusCharge = 'assets/images/dashboard/cash.png';
+
+  /// Receipt beside the order ID on the details sheet. The Figma's own
+  /// receipt-and-printer art is not exported; this is the closest asset.
+  static const orderReceipt = statusStatistics;
 }

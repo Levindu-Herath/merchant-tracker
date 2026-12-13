@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "ORDER_NOT_FOUND",
+    "message": "Order CF0009999 was not found."
+  }
+}

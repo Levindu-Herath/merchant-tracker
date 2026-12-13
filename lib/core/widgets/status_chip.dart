@@ -42,7 +42,15 @@ class StatusChip extends StatelessWidget {
             Icon(icon, size: 14, color: color),
             const SizedBox(width: AppSpacing.xs),
           ],
-          Text(label, style: AppTextStyles.label.copyWith(color: color)),
+          // Shortens rather than overflows in a narrow space.
+          Flexible(
+            child: Text(
+              label,
+              style: AppTextStyles.label.copyWith(color: color),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
         ],
       ),
     );

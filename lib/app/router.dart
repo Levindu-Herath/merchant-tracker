@@ -14,6 +14,13 @@ import '../features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import '../features/dashboard/presentation/cubit/status_stats_cubit.dart';
 import '../features/dashboard/presentation/pages/dashboard_page.dart';
 import '../features/dashboard/presentation/pages/status_stats_page.dart';
+import '../features/orders/domain/order_status.dart';
+import '../features/orders/presentation/bloc/order_list_bloc.dart';
+import '../features/orders/presentation/cubit/order_details_cubit.dart';
+import '../features/orders/presentation/cubit/order_summary_cubit.dart';
+import '../features/orders/presentation/pages/my_orders_page.dart';
+import '../features/orders/presentation/pages/order_details_page.dart';
+import '../features/orders/presentation/pages/order_list_page.dart';
 import 'placeholder_page.dart';
 
 /// Every route path in the app.
@@ -116,59 +123,60 @@ GoRouter createRouter(AuthBloc authBloc) {
       ),
       GoRoute(
         path: AppRoutes.orders,
-        builder: (context, state) => PlaceholderPage(
-          title: 'My Orders',
-          route: state.uri.toString(),
-          showDrawer: true,
-          actions: [
-            PlaceholderAction(
-              'All orders',
-              () => context.push(AppRoutes.ordersByStatus('all')),
-            ),
-            PlaceholderAction(
-              'Delivered orders',
-              () => context.push(AppRoutes.ordersByStatus('delivered')),
-            ),
-          ],
+        builder: (context, state) => BlocProvider(
+          create: (_) {
+            final cubit = getIt<OrderSummaryCubit>();
+            // The redirect only lets signed-in users here.
+            if (authBloc.state case Authenticated(:final user)) {
+              cubit.watch(user.merchantId);
+            }
+            return cubit;
+          },
+          child: const MyOrdersPage(),
         ),
         routes: [
           // Before ':id' so "status" is never read as an order ID.
           GoRoute(
             path: 'status/:status',
-            builder: (context, state) => PlaceholderPage(
-              title: 'Orders: ${state.pathParameters['status']}',
-              route: state.uri.toString(),
-              actions: [
-                PlaceholderAction(
-                  'Order CF0003034',
-                  () => context.push(AppRoutes.order('CF0003034')),
-                ),
-              ],
-            ),
-          ),
-          GoRoute(
-            path: ':id',
             builder: (context, state) {
-              final id = state.pathParameters['id']!;
-              return PlaceholderPage(
-                title: 'Order $id',
-                route: state.uri.toString(),
-                actions: [
-                  PlaceholderAction(
-                    'Activity',
-                    () => context.push(AppRoutes.orderActivity(id)),
-                  ),
-                  PlaceholderAction(
-                    'Remarks',
-                    () => context.push(
-                      AppRoutes.orderActivity(id, tab: 'remarks'),
+              final status = OrderStatus.fromCode(
+                state.pathParameters['status'],
+              );
+              return BlocProvider(
+                create: (_) => getIt<OrderListBloc>()
+                  ..add(
+                    OrderListStarted(
+                      // 'all' and unknown codes show every order.
+                      status: status == OrderStatus.unknown ? null : status,
+                      merchantId: switch (authBloc.state) {
+                        Authenticated(:final user) => user.merchantId,
+                        _ => null,
+                      },
                     ),
                   ),
-                  PlaceholderAction(
-                    'Track',
-                    () => context.push(AppRoutes.orderTrack(id)),
-                  ),
-                ],
+                child: const OrderListPage(),
+              );
+            },
+          ),
+          // A child of /orders, so opening it directly (from a
+          // notification) still has My Orders underneath the sheet.
+          GoRoute(
+            path: ':id',
+            pageBuilder: (context, state) {
+              final id = state.pathParameters['id']!;
+              return OrderDetailsPage.sheetPage(
+                key: state.pageKey,
+                child: BlocProvider(
+                  create: (_) => getIt<OrderDetailsCubit>()
+                    ..load(
+                      id,
+                      merchantId: switch (authBloc.state) {
+                        Authenticated(:final user) => user.merchantId,
+                        _ => null,
+                      },
+                    ),
+                  child: OrderDetailsPage(orderId: id),
+                ),
               );
             },
             routes: [

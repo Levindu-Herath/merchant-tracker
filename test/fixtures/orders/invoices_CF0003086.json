@@ -1,0 +1,32 @@
+{
+  "data": [
+    {
+      "status": "paid",
+      "amountCents": 9653000,
+      "actorName": "Demo Admin",
+      "actorRole": "Super Admin",
+      "createdAt": "2026-12-11T01:23:12Z"
+    },
+    {
+      "status": "deposited",
+      "amountCents": 9653000,
+      "actorName": "Demo Admin",
+      "actorRole": "Super Admin",
+      "createdAt": "2026-12-09T17:39:14Z"
+    },
+    {
+      "status": "approved",
+      "amountCents": 9653000,
+      "actorName": "Demo Admin",
+      "actorRole": "Super Admin",
+      "createdAt": "2026-12-08T08:32:28Z"
+    },
+    {
+      "status": "pending",
+      "amountCents": 9653000,
+      "actorName": "Demo Admin",
+      "actorRole": "Super Admin",
+      "createdAt": "2026-12-07T16:25:24Z"
+    }
+  ]
+}

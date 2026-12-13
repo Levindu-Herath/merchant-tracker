@@ -107,6 +107,24 @@ abstract final class AppSizes {
   /// The Status Statistics card on the Dashboard.
   static const double statusCardHeight = 66;
 
+  /// My Orders tiles: 144 square in the Figma frame.
+  static const double orderTile = 144;
+
+  /// Icon on the first-row My Orders tiles.
+  static const double orderTileHeroIcon = 60;
+
+  /// Icon on the other My Orders tiles.
+  static const double orderTileIcon = 54;
+
+  /// My Orders grid: 28 from the sides, 24 below the app bar.
+  static const orderGridPadding = EdgeInsets.fromLTRB(28, 24, 28, 24);
+
+  /// Gap between My Orders columns.
+  static const double orderGridColumnGap = 31;
+
+  /// Gap between My Orders rows.
+  static const double orderGridRowGap = 22;
+
   /// Space between Status Statistics rows.
   static const double statusRowGap = 10;
 
@@ -115,6 +133,31 @@ abstract final class AppSizes {
 
   /// Left and right inset of the tiles in an open status row.
   static const double statusTileInset = 13;
+
+  /// Order list rows: 57 in Merchant Orders 3, taller here for the
+  /// customer name under the ID.
+  static const double orderRowHeight = 64;
+
+  /// Space between order list rows.
+  static const double orderRowGap = 8;
+
+  /// Sides of the order list, header and search box (18 in the frame).
+  static const double orderListInset = 18;
+
+  /// Order details sheet margins, below the app bar.
+  static const detailsSheetMargin = EdgeInsets.fromLTRB(12, 8, 12, 24);
+
+  /// Width of the timeline column on the details sheet.
+  static const double timelineGutter = 44;
+
+  /// Timeline dot diameter.
+  static const double timelineDot = 14;
+
+  /// Timeline line width.
+  static const double timelineLine = 2;
+
+  /// The receipt illustration beside the order ID.
+  static const double orderIllustration = 72;
 }
 
 /// Shadows from the Figma frames.
@@ -136,6 +179,30 @@ abstract final class AppShadows {
 
 /// Input decorations that differ from the default boxed field.
 abstract final class AppInputs {
+  /// White rounded search box above a list, with a search icon and an
+  /// optional clear button.
+  static InputDecoration search({required String hint, Widget? suffix}) {
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppRadii.input),
+      borderSide: const BorderSide(color: AppColors.border),
+    );
+    return InputDecoration(
+      hintText: hint,
+      hintStyle: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
+      filled: true,
+      fillColor: AppColors.surface,
+      isDense: true,
+      contentPadding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      prefixIcon: const Icon(Icons.search, color: AppColors.textSecondary),
+      suffixIcon: suffix,
+      border: border,
+      enabledBorder: border,
+      focusedBorder: border.copyWith(
+        borderSide: const BorderSide(color: AppColors.accent, width: 1.5),
+      ),
+    );
+  }
+
   /// Underlined field with a leading icon, as on Login 12 and the Forgot
   /// password card.
   static InputDecoration underline({

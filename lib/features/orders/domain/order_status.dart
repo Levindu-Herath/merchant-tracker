@@ -90,6 +90,14 @@ enum OrderStatus {
   /// Whether a status change from this one to [to] is allowed.
   bool canMoveTo(OrderStatus to) => next.contains(to);
 
+  /// Whether the parcel has left the merchant, so there is a route to
+  /// track. False before pickup, for cancelled orders, and for codes this
+  /// app does not know.
+  bool get hasLeftMerchant => switch (this) {
+    draft || confirmed || pickupRiderAssigned || cancelled || unknown => false,
+    _ => true,
+  };
+
   /// Whether no further change is allowed.
   bool get isFinal =>
       this == delivered || this == partiallyDelivered || this == cancelled;

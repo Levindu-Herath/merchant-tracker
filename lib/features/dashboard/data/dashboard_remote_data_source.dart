@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
-import 'package:json_annotation/json_annotation.dart';
 
 import '../../../core/error/exceptions.dart';
+import '../../../core/network/api_reader.dart';
 import 'dashboard_summary_dto.dart';
 import 'status_summary_dto.dart';
 
@@ -21,9 +21,9 @@ abstract interface class DashboardRemoteDataSource {
 /// [DashboardRemoteDataSource] over the app's [Dio].
 class DioDashboardRemoteDataSource implements DashboardRemoteDataSource {
   /// Creates the data source.
-  DioDashboardRemoteDataSource(this._dio);
+  DioDashboardRemoteDataSource(Dio dio) : _api = ApiReader(dio);
 
-  final Dio _dio;
+  final ApiReader _api;
 
   /// Path of the Dashboard summary.
   static const summaryPath = '/v1/dashboard/summary';
@@ -33,56 +33,21 @@ class DioDashboardRemoteDataSource implements DashboardRemoteDataSource {
 
   @override
   Future<DashboardSummaryDto> fetchSummary() async {
-    final data = await _getData(summaryPath);
-    return _parse(summaryPath, () {
-      if (data is! Map<String, dynamic>) {
-        throw FormatException('Expected an object, got ${data.runtimeType}');
-      }
-      return DashboardSummaryDto.fromJson(data);
-    });
+    final body = await _api.get(summaryPath);
+    return ApiReader.parse(
+      summaryPath,
+      () => DashboardSummaryDto.fromJson(ApiReader.object(body['data'])),
+    );
   }
 
   @override
   Future<List<StatusSummaryDto>> fetchStatusSummary() async {
-    final data = await _getData(statusSummaryPath);
-    return _parse(statusSummaryPath, () {
-      if (data is! List) {
-        throw FormatException('Expected a list, got ${data.runtimeType}');
-      }
+    final body = await _api.get(statusSummaryPath);
+    return ApiReader.parse(statusSummaryPath, () {
       return [
-        for (final item in data)
-          StatusSummaryDto.fromJson(item as Map<String, dynamic>),
+        for (final item in ApiReader.objects(body['data']))
+          StatusSummaryDto.fromJson(item),
       ];
     });
-  }
-
-  /// GETs [path] and returns the `data` field of the response envelope.
-  Future<Object?> _getData(String path) async {
-    final Response<Object?> response;
-    try {
-      response = await _dio.get<Object?>(path);
-    } on DioException catch (e) {
-      throw e.error is AppException
-          ? e.error! as AppException
-          : BadResponseException('GET $path (${e.type.name})');
-    }
-    final body = response.data;
-    if (body is! Map<String, dynamic> || !body.containsKey('data')) {
-      throw BadResponseException('GET $path: no data envelope');
-    }
-    return body['data'];
-  }
-
-  /// Runs [parse] and turns any shape error into [BadResponseException].
-  T _parse<T>(String path, T Function() parse) {
-    try {
-      return parse();
-    } on CheckedFromJsonException catch (e) {
-      throw BadResponseException('GET $path: ${e.key} ${e.message}');
-    } on FormatException catch (e) {
-      throw BadResponseException('GET $path: ${e.message}');
-    } on TypeError catch (e) {
-      throw BadResponseException('GET $path: $e');
-    }
   }
 }

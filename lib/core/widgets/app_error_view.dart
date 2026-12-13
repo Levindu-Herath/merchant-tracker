@@ -14,12 +14,16 @@ class AppErrorView extends StatelessWidget {
     required this.message,
     this.onRetry,
     this.icon = Icons.error_outline,
+    this.actionLabel = 'Retry',
   });
+
+  /// Text of the button, e.g. "Back" when retrying cannot help.
+  final String actionLabel;
 
   /// What went wrong, in plain words.
   final String message;
 
-  /// Shows a Retry button when not null.
+  /// Shows the [actionLabel] button when not null.
   final VoidCallback? onRetry;
 
   /// The icon above the message.
@@ -46,7 +50,7 @@ class AppErrorView extends StatelessWidget {
                 width: 160,
                 child: FilledButton(
                   onPressed: onRetry,
-                  child: const Text('Retry'),
+                  child: Text(actionLabel),
                 ),
               ),
             ],
