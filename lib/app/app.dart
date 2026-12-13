@@ -3,8 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/di/injection.dart';
+import '../features/auth/presentation/bloc/auth_bloc.dart';
 import 'router.dart';
-import 'session_cubit.dart';
 import 'theme/app_theme.dart';
 
 /// Root widget: provides the app-wide session and builds the router.
@@ -17,8 +17,8 @@ class App extends StatefulWidget {
 }
 
 class _AppState extends State<App> {
-  late final SessionCubit _session = getIt<SessionCubit>()..started();
-  late final GoRouter _router = createRouter(_session);
+  late final AuthBloc _authBloc = getIt<AuthBloc>()..add(const AuthStarted());
+  late final GoRouter _router = createRouter(_authBloc);
 
   @override
   void dispose() {
@@ -28,8 +28,8 @@ class _AppState extends State<App> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<SessionCubit>.value(
-      value: _session,
+    return BlocProvider<AuthBloc>.value(
+      value: _authBloc,
       child: MaterialApp.router(
         title: 'Merchant Tracker',
         debugShowCheckedModeBanner: false,

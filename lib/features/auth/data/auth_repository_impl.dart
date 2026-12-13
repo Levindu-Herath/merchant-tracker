@@ -16,6 +16,49 @@ class AuthRepositoryImpl implements AuthRepository {
   final AuthRemoteDataSource _remote;
 
   @override
+  bool get hasSession => _remote.currentAccount() != null;
+
+  @override
+  Future<Result<MerchantUser?>> restoreSession() async {
+    final account = _remote.currentAccount();
+    if (account == null) return const Ok(null);
+
+    final online = await _loadMerchant(account, forceRefresh: false);
+    final Failure failure;
+    switch (online) {
+      case Ok(:final value):
+        return Ok(value);
+      case Err(failure: final f):
+        failure = f;
+    }
+
+    if (_endsSession(failure)) {
+      await _signOutQuietly();
+      return Err(failure);
+    }
+    if (failure is! NoConnectionFailure && failure is! TimeoutFailure) {
+      return Err(failure);
+    }
+
+    // Offline: try the cached token claims and the cached profile.
+    final cached = await _loadMerchant(
+      account,
+      forceRefresh: false,
+      profileFromCache: true,
+    );
+    switch (cached) {
+      case Ok(:final value):
+        return Ok(value);
+      case Err(failure: NotMerchantFailure()):
+        // The cached claims say so; that is final even offline.
+        await _signOutQuietly();
+        return const Err(NotMerchantFailure());
+      case Err():
+        return const Err(OfflineFailure());
+    }
+  }
+
+  @override
   Future<Result<MerchantUser>> signIn({
     required String email,
     required String password,
@@ -57,17 +100,6 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Stream<MerchantUser?> authStateChanges() =>
-      _remote.accountChanges().asyncMap((account) async {
-        if (account == null) return null;
-        final result = await _loadMerchant(account, forceRefresh: false);
-        return switch (result) {
-          Ok(:final value) => value,
-          Err(:final failure) => await _rejectRestored(failure),
-        };
-      }).distinct();
-
-  @override
   Future<Result<String?>> currentIdToken({bool forceRefresh = false}) async {
     try {
       return Ok(await _remote.idToken(forceRefresh: forceRefresh));
@@ -76,11 +108,19 @@ class AuthRepositoryImpl implements AuthRepository {
     }
   }
 
+  /// Failures that mean this session can never become a usable merchant.
+  static bool _endsSession(Failure f) =>
+      f is NotMerchantFailure ||
+      f is AccountNotSetUpFailure ||
+      f is SessionExpiredFailure ||
+      f is ForbiddenFailure;
+
   /// Reads claims and the profile for a signed-in [account] and builds the
   /// user. Returns [NotMerchantFailure] for any role other than merchant.
   Future<Result<MerchantUser>> _loadMerchant(
     AuthAccount account, {
     required bool forceRefresh,
+    bool profileFromCache = false,
   }) async {
     try {
       final claims = await _remote.claims(forceRefresh: forceRefresh);
@@ -92,7 +132,10 @@ class AuthRepositoryImpl implements AuthRepository {
       if (merchantId is! String || merchantId.isEmpty) {
         return const Err(AccountNotSetUpFailure());
       }
-      final profile = await _remote.fetchProfile(account.uid);
+      final profile = await _remote.fetchProfile(
+        account.uid,
+        fromCache: profileFromCache,
+      );
       if (profile == null) return const Err(AccountNotSetUpFailure());
 
       return Ok(
@@ -109,15 +152,6 @@ class AuthRepositoryImpl implements AuthRepository {
     } catch (e, s) {
       return _fail('loadMerchant', e, s);
     }
-  }
-
-  /// A restored session that is not a usable merchant is signed out.
-  /// Network trouble keeps the Firebase session so a later start can recover.
-  Future<MerchantUser?> _rejectRestored(Failure failure) async {
-    if (failure is NotMerchantFailure || failure is AccountNotSetUpFailure) {
-      await _signOutQuietly();
-    }
-    return null;
   }
 
   Future<void> _signOutQuietly() async {

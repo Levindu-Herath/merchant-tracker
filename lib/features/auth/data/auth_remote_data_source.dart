@@ -7,25 +7,27 @@ import 'merchant_profile_dto.dart';
 typedef AuthAccount = ({String uid, String? email});
 
 /// Raw calls to Firebase Auth and Firestore. Throws whatever Firebase throws;
-/// [AuthRepositoryImpl] maps those to failures.
+/// `AuthRepositoryImpl` maps those to failures.
 abstract interface class AuthRemoteDataSource {
+  /// The signed-in account kept by Firebase on this device, or null.
+  AuthAccount? currentAccount();
+
   /// Signs in and returns the account.
   Future<AuthAccount> signIn(String email, String password);
 
-  /// Custom claims on the current user's ID token.
+  /// Custom claims on the current user's ID token. Without [forceRefresh]
+  /// the cached token is used while it is still valid.
   Future<Map<String, Object?>> claims({required bool forceRefresh});
 
   /// Loads `users/{uid}`, or null when the document does not exist.
-  Future<MerchantProfileDto?> fetchProfile(String uid);
+  /// With [fromCache] it reads only the local Firestore cache.
+  Future<MerchantProfileDto?> fetchProfile(String uid, {bool fromCache});
 
   /// Signs out on this device.
   Future<void> signOut();
 
   /// Sends the password reset email.
   Future<void> sendPasswordReset(String email);
-
-  /// Emits the account on sign-in and null on sign-out.
-  Stream<AuthAccount?> accountChanges();
 
   /// The current ID token, or null when signed out.
   Future<String?> idToken({required bool forceRefresh});
@@ -49,6 +51,12 @@ class FirebaseAuthRemoteDataSource implements AuthRemoteDataSource {
       ));
 
   @override
+  AuthAccount? currentAccount() {
+    final user = _auth.currentUser;
+    return user == null ? null : _account(user);
+  }
+
+  @override
   Future<AuthAccount> signIn(String email, String password) async {
     final credential = await _auth.signInWithEmailAndPassword(
       email: email,
@@ -68,8 +76,14 @@ class FirebaseAuthRemoteDataSource implements AuthRemoteDataSource {
   }
 
   @override
-  Future<MerchantProfileDto?> fetchProfile(String uid) async {
-    final snapshot = await _firestore.collection('users').doc(uid).get();
+  Future<MerchantProfileDto?> fetchProfile(
+    String uid, {
+    bool fromCache = false,
+  }) async {
+    final snapshot = await _firestore
+        .collection('users')
+        .doc(uid)
+        .get(fromCache ? const GetOptions(source: Source.cache) : null);
     final data = snapshot.data();
     return data == null ? null : MerchantProfileDto.fromMap(data);
   }
@@ -80,11 +94,6 @@ class FirebaseAuthRemoteDataSource implements AuthRemoteDataSource {
   @override
   Future<void> sendPasswordReset(String email) =>
       _auth.sendPasswordResetEmail(email: email);
-
-  @override
-  Stream<AuthAccount?> accountChanges() => _auth.authStateChanges().map(
-    (user) => user == null ? null : _account(user),
-  );
 
   @override
   Future<String?> idToken({required bool forceRefresh}) async =>

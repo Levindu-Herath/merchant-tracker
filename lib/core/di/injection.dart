@@ -6,10 +6,10 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../app/session_cubit.dart';
 import '../../features/auth/data/auth_remote_data_source.dart';
 import '../../features/auth/data/auth_repository_impl.dart';
 import '../../features/auth/domain/auth_repository.dart';
+import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../config/env.dart';
 import '../error/result.dart';
 import '../network/dio_client.dart';
@@ -22,7 +22,7 @@ final GetIt getIt = GetIt.instance;
 /// Registers every dependency. Call once, after Firebase is initialised.
 ///
 /// Singletons: Firebase clients, Dio, data sources, repositories, services
-/// and the app-wide session. Screen Cubits are registered with
+/// and [AuthBloc] (the app-wide session). Screen Cubits are registered with
 /// `registerFactory` as features arrive.
 void configureDependencies() {
   getIt
@@ -43,6 +43,12 @@ void configureDependencies() {
     ..registerLazySingleton<RememberMeStore>(
       () => RememberMeStore(SharedPreferencesAsync()),
     )
+    ..registerLazySingleton<AuthBloc>(
+      () => AuthBloc(
+        repository: getIt<AuthRepository>(),
+        rememberMe: getIt<RememberMeStore>(),
+      ),
+    )
     // Network
     ..registerLazySingleton<Dio>(
       () => createDio(
@@ -56,11 +62,11 @@ void configureDependencies() {
             Err() => null,
           };
         },
+        onSessionExpired: () => getIt<AuthBloc>().add(const SessionExpired()),
       ),
     )
-    // Services and app state
+    // Services
     ..registerLazySingleton<NotificationService>(
       () => NotificationService(FlutterLocalNotificationsPlugin()),
-    )
-    ..registerLazySingleton<SessionCubit>(SessionCubit.new);
+    );
 }

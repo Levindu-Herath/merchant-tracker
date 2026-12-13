@@ -1,11 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/auth/presentation/bloc/auth_bloc.dart';
+import '../features/auth/presentation/pages/login_page.dart';
+import '../features/auth/presentation/pages/splash_page.dart';
 import 'placeholder_page.dart';
-import 'session_cubit.dart';
 
 /// Every route path in the app.
 abstract final class AppRoutes {
@@ -50,48 +51,37 @@ abstract final class AppRoutes {
   static const publicRoutes = {login, forgotPassword};
 }
 
-/// Decides where [location] should go for a given session [status].
+/// Decides where [location] should go for the session [state].
 /// Returns null to stay. Pure, so it is unit tested without a router.
-String? authRedirect(SessionStatus status, String location) {
+///
+/// - Unknown session or offline restore: stay on `/splash`.
+/// - Signed out, or a login running: `/login` or `/forgot-password` only.
+/// - Signed in: anything except splash, login and forgot password.
+String? authRedirect(AuthState state, String location) {
   final isPublic = AppRoutes.publicRoutes.contains(location);
   final isSplash = location == AppRoutes.splash;
-  return switch (status) {
-    SessionStatus.unknown => isSplash ? null : AppRoutes.splash,
-    SessionStatus.signedOut => isPublic ? null : AppRoutes.login,
-    SessionStatus.signedIn => isPublic || isSplash ? AppRoutes.dashboard : null,
+  return switch (state) {
+    AuthUnknown() || AuthOffline() => isSplash ? null : AppRoutes.splash,
+    Unauthenticated() || AuthInProgress() => isPublic ? null : AppRoutes.login,
+    Authenticated() => isPublic || isSplash ? AppRoutes.dashboard : null,
   };
 }
 
-/// Builds the app router. Redirects re-run whenever [session] emits.
-GoRouter createRouter(SessionCubit session) {
+/// Builds the app router. Redirects re-run whenever [authBloc] emits.
+GoRouter createRouter(AuthBloc authBloc) {
   return GoRouter(
     initialLocation: AppRoutes.splash,
-    refreshListenable: StreamListenable(session.stream),
+    refreshListenable: StreamListenable(authBloc.stream),
     redirect: (context, state) =>
-        authRedirect(session.state, state.matchedLocation),
+        authRedirect(authBloc.state, state.matchedLocation),
     routes: [
       GoRoute(
         path: AppRoutes.splash,
-        builder: (context, state) =>
-            const Scaffold(body: Center(child: CircularProgressIndicator())),
+        builder: (context, state) => const SplashPage(),
       ),
       GoRoute(
         path: AppRoutes.login,
-        builder: (context, state) => PlaceholderPage(
-          title: 'Login',
-          route: state.uri.toString(),
-          showAppBar: false,
-          actions: [
-            PlaceholderAction(
-              'Sign in (placeholder)',
-              () => context.read<SessionCubit>().signIn(),
-            ),
-            PlaceholderAction(
-              'Forgot password',
-              () => context.go(AppRoutes.forgotPassword),
-            ),
-          ],
-        ),
+        builder: (context, state) => const LoginPage(),
       ),
       GoRoute(
         path: AppRoutes.forgotPassword,
