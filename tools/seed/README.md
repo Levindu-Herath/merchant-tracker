@@ -23,6 +23,7 @@ npm install
 cp .env.example .env        # then fill in your values
 npm run seed                # creates accounts, claims, users/, orders/, remarks
 npm run seed:reset          # same, and clears status events and notifications from testing
+npm run postman             # writes postman/merchant-api.postman_collection.json
 ```
 
 ## Regenerate

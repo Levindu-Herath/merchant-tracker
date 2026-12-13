@@ -53,3 +53,6 @@ app.*.map.json
 
 tools/seed/.env
 tools/seed/node_modules/
+
+# Postman desktop app local view config (machine-specific)
+.postman/
