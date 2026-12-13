@@ -1,0 +1,20 @@
+{
+  "name": "merchant-tracker-seed",
+  "private": true,
+  "type": "module",
+  "description": "Seeds Firebase Auth and Firestore with the demo merchant, admin and 60 orders.",
+  "scripts": {
+    "seed": "tsx --env-file=.env seed_firestore.ts",
+    "seed:reset": "tsx --env-file=.env seed_firestore.ts --reset",
+    "postman": "tsx build_postman.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2"
+  }
+}
