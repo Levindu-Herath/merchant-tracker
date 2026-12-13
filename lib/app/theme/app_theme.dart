@@ -37,6 +37,91 @@ abstract final class AppSpacing {
 
   /// 32
   static const double xxl = 32;
+
+  /// 48
+  static const double xxxl = 48;
+}
+
+/// Fixed sizes taken from the Figma frames.
+abstract final class AppSizes {
+  /// Log In and Submit buttons.
+  static const double buttonHeight = 45;
+
+  /// Width of the login form fields and button.
+  static const double authFormWidth = 305;
+
+  /// Width of the Forgot password email field.
+  static const double forgotFieldWidth = 276;
+
+  /// Leading icons in login fields.
+  static const double fieldIcon = 24;
+
+  /// Logo on the login screen.
+  static const double logo = 72;
+
+  /// Logo on the Flutter splash, the same size as the native splash.
+  static const double splashLogo = 128;
+
+  /// Small icons inline with text, e.g. in form errors.
+  static const double inlineIcon = 20;
+
+  /// Delivery illustration on the login screen.
+  static const Size loginIllustration = Size(248, 227);
+
+  /// Spinner inside a button.
+  static const double buttonSpinner = 20;
+}
+
+/// Shadows from the Figma frames.
+abstract final class AppShadows {
+  /// Glow under the gradient buttons: offset (-1, 1), blur 8.
+  static const button = [
+    BoxShadow(
+      color: AppColors.buttonShadow,
+      offset: Offset(-1, 1),
+      blurRadius: 8,
+    ),
+  ];
+}
+
+/// Input decorations that differ from the default boxed field.
+abstract final class AppInputs {
+  /// Underlined field with a leading icon, as on Login 12 and the Forgot
+  /// password card.
+  static InputDecoration underline({
+    required String hint,
+    IconData? icon,
+    Widget? suffix,
+  }) {
+    const line = UnderlineInputBorder(
+      borderSide: BorderSide(color: AppColors.underline),
+    );
+    return InputDecoration(
+      hintText: hint,
+      hintStyle: AppTextStyles.field.copyWith(color: AppColors.hint),
+      filled: false,
+      isDense: true,
+      contentPadding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      prefixIcon: icon == null
+          ? null
+          : Icon(icon, size: AppSizes.fieldIcon, color: AppColors.muted),
+      prefixIconConstraints: const BoxConstraints(
+        minWidth: AppSizes.fieldIcon + AppSpacing.md,
+      ),
+      suffixIcon: suffix,
+      border: line,
+      enabledBorder: line,
+      focusedBorder: const UnderlineInputBorder(
+        borderSide: BorderSide(color: AppColors.accent, width: 1.5),
+      ),
+      errorBorder: const UnderlineInputBorder(
+        borderSide: BorderSide(color: AppColors.error),
+      ),
+      focusedErrorBorder: const UnderlineInputBorder(
+        borderSide: BorderSide(color: AppColors.error, width: 1.5),
+      ),
+    );
+  }
 }
 
 /// Builds the app's [ThemeData].
@@ -64,6 +149,7 @@ abstract final class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
+      fontFamily: AppTextStyles.fontFamily,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: AppColors.background,
       textTheme: const TextTheme(

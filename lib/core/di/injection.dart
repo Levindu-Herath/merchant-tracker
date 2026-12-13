@@ -10,6 +10,7 @@ import '../../features/auth/data/auth_remote_data_source.dart';
 import '../../features/auth/data/auth_repository_impl.dart';
 import '../../features/auth/domain/auth_repository.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
+import '../../features/auth/presentation/cubit/forgot_password_cubit.dart';
 import '../config/env.dart';
 import '../error/result.dart';
 import '../network/dio_client.dart';
@@ -48,6 +49,9 @@ void configureDependencies() {
         repository: getIt<AuthRepository>(),
         rememberMe: getIt<RememberMeStore>(),
       ),
+    )
+    ..registerFactory<ForgotPasswordCubit>(
+      () => ForgotPasswordCubit(getIt<AuthRepository>()),
     )
     // Network
     ..registerLazySingleton<Dio>(

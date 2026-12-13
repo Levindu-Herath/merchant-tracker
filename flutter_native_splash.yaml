@@ -1,0 +1,19 @@
+# Native splash for Android and iOS: the logo on white, shown until Flutter
+# draws its first frame. The Flutter SplashPage then shows while the saved
+# session is restored.
+#
+# Regenerate after changing this file or the image:
+#   dart run flutter_native_splash:create
+flutter_native_splash:
+  color: "#FFFFFF"
+  image: assets/images/splash_logo.png
+
+  android_12:
+    image: assets/images/splash_logo.png
+    color: "#FFFFFF"
+
+  android: true
+  ios: true
+  web: false
+
+  fullscreen: false

@@ -33,6 +33,27 @@ abstract final class AppColors {
   /// Input borders and dividers.
   static const border = Color(0xFFE2E8F0);
 
+  /// Plain black text, as on the Forgot password card.
+  static const ink = Color(0xFF000000);
+
+  /// Placeholder text in login fields (Figma `#7C7070` at 50%).
+  static const hint = Color(0x807C7070);
+
+  /// Underline under login fields (black at 60%).
+  static const underline = Color(0x99000000);
+
+  /// Field icons and the Remember Me label (Figma `#666666`).
+  static const muted = Color(0xFF666666);
+
+  /// "Forgot password?" and other inline links (Figma `#7294EB`).
+  static const link = Color(0xFF7294EB);
+
+  /// The LOGO wordmark (Figma `#16487D`).
+  static const logo = Color(0xFF16487D);
+
+  /// Soft purple-blue glow under gradient buttons (Figma drop shadow).
+  static const buttonShadow = Color(0x947E72F2);
+
   /// Errors and destructive actions.
   static const error = Color(0xFFD64545);
 
@@ -50,5 +71,13 @@ abstract final class AppGradients {
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [AppColors.primary, AppColors.primaryLight],
+  );
+
+  /// Log In and Submit buttons: light at the top to brand blue at the
+  /// bottom, slightly tilted, as in the Figma button.
+  static const button = LinearGradient(
+    begin: Alignment(0.05, -1),
+    end: Alignment(-0.05, 1),
+    colors: [AppColors.primaryLight, AppColors.primary],
   );
 }

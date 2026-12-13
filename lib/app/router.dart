@@ -1,9 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/di/injection.dart';
 import '../features/auth/presentation/bloc/auth_bloc.dart';
+import '../features/auth/presentation/cubit/forgot_password_cubit.dart';
+import '../features/auth/presentation/pages/forgot_password_page.dart';
 import '../features/auth/presentation/pages/login_page.dart';
 import '../features/auth/presentation/pages/splash_page.dart';
 import 'placeholder_page.dart';
@@ -85,15 +89,9 @@ GoRouter createRouter(AuthBloc authBloc) {
       ),
       GoRoute(
         path: AppRoutes.forgotPassword,
-        builder: (context, state) => PlaceholderPage(
-          title: 'Forgot password',
-          route: state.uri.toString(),
-          actions: [
-            PlaceholderAction(
-              'Back to login',
-              () => context.go(AppRoutes.login),
-            ),
-          ],
+        builder: (context, state) => BlocProvider(
+          create: (_) => getIt<ForgotPasswordCubit>(),
+          child: const ForgotPasswordPage(),
         ),
       ),
       GoRoute(

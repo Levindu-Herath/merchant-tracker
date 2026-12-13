@@ -3,8 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_theme.dart';
 import '../../../../app/theme/colors.dart';
-import '../../../../app/theme/text_styles.dart';
 import '../../../../core/widgets/app_error_view.dart';
+import '../../../../core/widgets/app_logo.dart';
 import '../bloc/auth_bloc.dart';
 
 /// Shown while the saved session is restored. When the session cannot be
@@ -16,6 +16,7 @@ class SplashPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.surface,
       body: BlocBuilder<AuthBloc, AuthState>(
         builder: (context, state) => switch (state) {
           AuthOffline(:final failure) => AppErrorView(
@@ -38,16 +39,16 @@ class _Loading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
+    return const Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            'Merchant Tracker',
-            style: AppTextStyles.title.copyWith(color: AppColors.primary),
+          AppLogo(size: AppSizes.splashLogo),
+          SizedBox(height: AppSpacing.xxl),
+          SizedBox.square(
+            dimension: AppSizes.buttonSpinner,
+            child: CircularProgressIndicator(strokeWidth: 2),
           ),
-          const SizedBox(height: AppSpacing.xl),
-          const CircularProgressIndicator(),
         ],
       ),
     );
