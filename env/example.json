@@ -1,5 +1,5 @@
 {
   "APP_ENV": "dev",
-  "API_BASE_URL": "https://example.com/api",
-  "FIREBASE_PROJECT_ID": "your-firebase-project-id"
+  "MOCK_BASE_URL": "https://<id>.mock.pstmn.io",
+  "STATUS_API_URL": ""
 }
