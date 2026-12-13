@@ -1,0 +1,22 @@
+{
+  "name": "merchant-tracker-server",
+  "private": true,
+  "description": "Vercel function that changes an order's status and notifies the merchant.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "@vercel/node": "^40.0.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
