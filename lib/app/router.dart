@@ -16,8 +16,10 @@ import '../features/dashboard/presentation/pages/dashboard_page.dart';
 import '../features/dashboard/presentation/pages/status_stats_page.dart';
 import '../features/orders/domain/order_status.dart';
 import '../features/orders/presentation/bloc/order_list_bloc.dart';
+import '../features/orders/presentation/cubit/order_details_cubit.dart';
 import '../features/orders/presentation/cubit/order_summary_cubit.dart';
 import '../features/orders/presentation/pages/my_orders_page.dart';
+import '../features/orders/presentation/pages/order_details_page.dart';
 import '../features/orders/presentation/pages/order_list_page.dart';
 import 'placeholder_page.dart';
 
@@ -156,29 +158,25 @@ GoRouter createRouter(AuthBloc authBloc) {
               );
             },
           ),
+          // A child of /orders, so opening it directly (from a
+          // notification) still has My Orders underneath the sheet.
           GoRoute(
             path: ':id',
-            builder: (context, state) {
+            pageBuilder: (context, state) {
               final id = state.pathParameters['id']!;
-              return PlaceholderPage(
-                title: 'Order $id',
-                route: state.uri.toString(),
-                actions: [
-                  PlaceholderAction(
-                    'Activity',
-                    () => context.push(AppRoutes.orderActivity(id)),
-                  ),
-                  PlaceholderAction(
-                    'Remarks',
-                    () => context.push(
-                      AppRoutes.orderActivity(id, tab: 'remarks'),
+              return OrderDetailsPage.sheetPage(
+                key: state.pageKey,
+                child: BlocProvider(
+                  create: (_) => getIt<OrderDetailsCubit>()
+                    ..load(
+                      id,
+                      merchantId: switch (authBloc.state) {
+                        Authenticated(:final user) => user.merchantId,
+                        _ => null,
+                      },
                     ),
-                  ),
-                  PlaceholderAction(
-                    'Track',
-                    () => context.push(AppRoutes.orderTrack(id)),
-                  ),
-                ],
+                  child: OrderDetailsPage(orderId: id),
+                ),
               );
             },
             routes: [

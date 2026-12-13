@@ -219,4 +219,37 @@ abstract final class AppTextStyles {
     height: 18 / 16,
     color: AppColors.tileLabel,
   );
+
+  /// "View Order Details": Inter Medium 16, grey.
+  static const sheetTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 16,
+    fontWeight: FontWeight.w500,
+    color: AppColors.rowText,
+  );
+
+  /// Timeline headings such as "Merchant Details": Inter Regular 16.
+  static const detailHeading = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 16,
+    fontWeight: FontWeight.w400,
+    color: AppColors.ink,
+  );
+
+  /// Lines under a timeline heading: Inter Regular 13, line 21.
+  static const detailLine = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 13,
+    fontWeight: FontWeight.w400,
+    height: 21 / 13,
+    color: AppColors.ink,
+  );
+
+  /// The order ID chip: Inter Medium 16.
+  static const idChip = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 16,
+    fontWeight: FontWeight.w500,
+    color: AppColors.ink,
+  );
 }

@@ -68,4 +68,33 @@ void main() {
     expect(Formatters.percent(0.05), '5%');
     expect(Formatters.percent(1), '100%');
   });
+
+  group('colomboDateTime', () {
+    test('shows UTC as Colombo time, UTC+05:30', () {
+      expect(
+        Formatters.colomboDateTime(DateTime.utc(2026, 12, 6, 12, 34, 24)),
+        '06/12/2026 18:04',
+      );
+    });
+
+    test('crosses midnight into the next Colombo day', () {
+      expect(
+        Formatters.colomboDateTime(DateTime.utc(2026, 12, 31, 19, 0)),
+        '01/01/2027 00:30',
+      );
+    });
+
+    test('ignores the device time zone of a local DateTime', () {
+      final instant = DateTime.utc(2023, 6, 2, 9, 19);
+      expect(Formatters.colomboDateTime(instant.toLocal()), '02/06/2023 14:49');
+    });
+  });
+
+  test('weight drops trailing zeros', () {
+    expect(Formatters.weight(1), '1kg');
+    expect(Formatters.weight(0.7), '0.7kg');
+    expect(Formatters.weight(0.75), '0.75kg');
+    expect(Formatters.weight(10), '10kg');
+    expect(Formatters.weight(2.504), '2.5kg');
+  });
 }

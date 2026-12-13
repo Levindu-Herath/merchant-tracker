@@ -60,5 +60,24 @@ abstract final class Formatters {
     return '$text%';
   }
 
+  /// Sri Lanka has used UTC+05:30 all year, with no daylight saving,
+  /// since 2006, so a fixed offset is exact for every order date.
+  static const _colomboOffset = Duration(hours: 5, minutes: 30);
+
+  static final DateFormat _dateTime = DateFormat('dd/MM/yyyy HH:mm', 'en_US');
+
+  /// A UTC instant as Asia/Colombo wall-clock time:
+  /// 2026-12-06T12:34:24Z becomes "06/12/2026 18:04".
+  static String colomboDateTime(DateTime instant) =>
+      _dateTime.format(instant.toUtc().add(_colomboOffset));
+
+  /// A weight in kilograms, as in the Figma: 1.0 becomes "1kg", 0.75
+  /// becomes "0.75kg". At most two decimals, trailing zeros dropped.
+  static String weight(double kg) {
+    var text = kg.toStringAsFixed(2);
+    text = text.replaceFirst(RegExp(r'\.?0+$'), '');
+    return '${text}kg';
+  }
+
   static double _oneDecimal(double value) => (value * 10).round() / 10;
 }

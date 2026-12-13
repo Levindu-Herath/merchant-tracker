@@ -88,6 +88,15 @@ abstract final class AppColors {
   /// Shimmer highlight.
   static const shimmerHighlight = Color(0xFFF7F9FC);
 
+  /// Dims the screen behind the order details sheet.
+  static const scrim = Color(0x66708090);
+
+  /// Order details timeline line and dots.
+  static const timeline = Color(0xFF4DC0EB);
+
+  /// Background of the order ID chip on the details sheet.
+  static const idChip = Color(0xFFF3F6FD);
+
   static const error = Color(0xFFD64545);
 
   /// Positive outcomes.

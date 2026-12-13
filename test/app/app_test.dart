@@ -8,12 +8,15 @@ import 'package:merchant_tracker/features/auth/presentation/bloc/auth_bloc.dart'
 import 'package:merchant_tracker/features/auth/presentation/pages/login_page.dart';
 import 'package:merchant_tracker/features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import 'package:merchant_tracker/features/dashboard/presentation/cubit/status_stats_cubit.dart';
+import 'package:merchant_tracker/features/orders/domain/order.dart';
 import 'package:merchant_tracker/features/orders/domain/order_page.dart';
 import 'package:merchant_tracker/features/orders/domain/order_repository.dart';
 import 'package:merchant_tracker/features/orders/domain/order_status.dart';
 import 'package:merchant_tracker/features/orders/domain/order_summary.dart';
 import 'package:merchant_tracker/features/orders/presentation/bloc/order_list_bloc.dart';
+import 'package:merchant_tracker/features/orders/presentation/cubit/order_details_cubit.dart';
 import 'package:merchant_tracker/features/orders/presentation/cubit/order_summary_cubit.dart';
+import 'package:merchant_tracker/features/orders/presentation/pages/order_details_page.dart';
 import 'package:merchant_tracker/features/orders/presentation/pages/my_orders_page.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -78,9 +81,36 @@ void main() {
         ),
       ),
     );
+    when(() => orders.getOrder('CF0003034')).thenAnswer(
+      (_) async => Ok(
+        Order(
+          id: 'CF0003034',
+          status: OrderStatus.delivered,
+          codCents: 25000,
+          deliveryChargeCents: 45000,
+          weightKg: 1,
+          createdAt: DateTime.utc(2023, 6, 2, 9, 19),
+          merchant: const OrderMerchant(
+            name: 'Iphone Store',
+            code: 'MC-0002',
+            pickupAddress: '280, Duplication Road, Colombo',
+            originCity: 'Nugegoda',
+            originWarehouse: 'Trans Express',
+          ),
+          customer: const OrderCustomer(
+            name: 'Mr. John Deo',
+            city: 'Nugegoda',
+            phone: '0777678340',
+            destinationCity: 'Colombo 01',
+            destinationWarehouse: 'Trans Express',
+          ),
+        ),
+      ),
+    );
     getIt
       ..registerFactory(() => OrderSummaryCubit(orders))
-      ..registerFactory(() => OrderListBloc(orders));
+      ..registerFactory(() => OrderListBloc(orders))
+      ..registerFactory(() => OrderDetailsCubit(orders));
   });
 
   testWidgets('signed out lands on login, sign in opens the dashboard, '
@@ -121,14 +151,17 @@ void main() {
     expect(find.text('Delivered'), findsWidgets);
     await tester.tap(find.text('CF0003034'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Remarks'));
+    expect(find.text('View Order Details'), findsOneWidget);
+    expect(find.text('Iphone Store'), findsOneWidget);
+    await tester.tap(find.byKey(OrderDetailsPage.activityKey));
     await tester.pumpAndSettle();
     expect(find.byType(TabBar), findsOneWidget);
 
     await tester.pageBack();
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Back'));
+    await tester.tap(find.byKey(OrderDetailsPage.closeKey));
     await tester.pumpAndSettle();
+    expect(find.text('CF0003034'), findsOneWidget);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Open navigation menu'));

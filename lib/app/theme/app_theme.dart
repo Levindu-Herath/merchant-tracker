@@ -143,6 +143,21 @@ abstract final class AppSizes {
 
   /// Sides of the order list, header and search box (18 in the frame).
   static const double orderListInset = 18;
+
+  /// Order details sheet margins, below the app bar.
+  static const detailsSheetMargin = EdgeInsets.fromLTRB(12, 8, 12, 24);
+
+  /// Width of the timeline column on the details sheet.
+  static const double timelineGutter = 44;
+
+  /// Timeline dot diameter.
+  static const double timelineDot = 14;
+
+  /// Timeline line width.
+  static const double timelineLine = 2;
+
+  /// The receipt illustration beside the order ID.
+  static const double orderIllustration = 72;
 }
 
 /// Shadows from the Figma frames.
