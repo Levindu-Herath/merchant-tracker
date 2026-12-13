@@ -1,0 +1,82 @@
+{
+  "data": [
+    {
+      "status": "draft",
+      "count": 3,
+      "deliveryChargeCents": 125000,
+      "ratio": 0.05
+    },
+    {
+      "status": "confirmed",
+      "count": 6,
+      "deliveryChargeCents": 258000,
+      "ratio": 0.1
+    },
+    {
+      "status": "pickup_rider_assigned",
+      "count": 4,
+      "deliveryChargeCents": 188000,
+      "ratio": 0.0667
+    },
+    {
+      "status": "picked_up",
+      "count": 3,
+      "deliveryChargeCents": 135000,
+      "ratio": 0.05
+    },
+    {
+      "status": "received_origin_warehouse",
+      "count": 3,
+      "deliveryChargeCents": 135000,
+      "ratio": 0.05
+    },
+    {
+      "status": "in_transit",
+      "count": 5,
+      "deliveryChargeCents": 225000,
+      "ratio": 0.0833
+    },
+    {
+      "status": "received_destination_warehouse",
+      "count": 3,
+      "deliveryChargeCents": 135000,
+      "ratio": 0.05
+    },
+    {
+      "status": "out_for_delivery",
+      "count": 4,
+      "deliveryChargeCents": 178000,
+      "ratio": 0.0667
+    },
+    {
+      "status": "delivered",
+      "count": 16,
+      "deliveryChargeCents": 680000,
+      "ratio": 0.2667
+    },
+    {
+      "status": "partially_delivered",
+      "count": 3,
+      "deliveryChargeCents": 141000,
+      "ratio": 0.05
+    },
+    {
+      "status": "failed_to_deliver",
+      "count": 3,
+      "deliveryChargeCents": 135000,
+      "ratio": 0.05
+    },
+    {
+      "status": "rescheduled",
+      "count": 3,
+      "deliveryChargeCents": 135000,
+      "ratio": 0.05
+    },
+    {
+      "status": "cancelled",
+      "count": 4,
+      "deliveryChargeCents": 160000,
+      "ratio": 0.0667
+    }
+  ]
+}

@@ -12,6 +12,9 @@ import '../../features/auth/data/auth_repository_impl.dart';
 import '../../features/auth/domain/auth_repository.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/auth/presentation/cubit/forgot_password_cubit.dart';
+import '../../features/dashboard/data/dashboard_remote_data_source.dart';
+import '../../features/dashboard/data/dashboard_repository_impl.dart';
+import '../../features/dashboard/domain/dashboard_repository.dart';
 import '../config/env.dart';
 import '../error/result.dart';
 import '../network/dio_client.dart';
@@ -79,6 +82,13 @@ void configureDependencies() {
         },
         mockResponses: kDebugMode ? getIt<MockResponseSettings>() : null,
       ),
+    )
+    // Dashboard
+    ..registerLazySingleton<DashboardRemoteDataSource>(
+      () => DioDashboardRemoteDataSource(getIt<Dio>()),
+    )
+    ..registerLazySingleton<DashboardRepository>(
+      () => DashboardRepositoryImpl(getIt<DashboardRemoteDataSource>()),
     )
     // Services
     ..registerLazySingleton<NotificationService>(

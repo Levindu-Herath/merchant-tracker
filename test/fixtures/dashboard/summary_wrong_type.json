@@ -1,0 +1,10 @@
+{
+  "data": {
+    "ordersCount": "sixty",
+    "totalDeliveryChargeCents": 2630000,
+    "invoiceValueCents": 318698000,
+    "pendingInvoiceCents": 38954000,
+    "paidInvoiceCents": 254790000,
+    "approvedInvoiceCents": 24954000
+  }
+}
