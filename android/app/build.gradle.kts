@@ -25,7 +25,10 @@ android {
         applicationId = "com.levindu.merchant_tracker"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        // Pinned rather than following Flutter's default, so an SDK upgrade can't
+        // silently change which phones can install the app. 24 is the floor set by
+        // Flutter itself, flutter_secure_storage and shared_preferences_android.
+        minSdk = 24
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
         // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
