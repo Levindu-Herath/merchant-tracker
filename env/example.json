@@ -1,0 +1,5 @@
+{
+  "APP_ENV": "dev",
+  "MOCK_BASE_URL": "https://<id>.mock.pstmn.io",
+  "STATUS_API_URL": ""
+}
