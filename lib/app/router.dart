@@ -16,11 +16,17 @@ import '../features/dashboard/presentation/pages/dashboard_page.dart';
 import '../features/dashboard/presentation/pages/status_stats_page.dart';
 import '../features/orders/domain/order_status.dart';
 import '../features/orders/presentation/bloc/order_list_bloc.dart';
+import '../features/orders/presentation/cubit/invoice_history_cubit.dart';
 import '../features/orders/presentation/cubit/order_details_cubit.dart';
+import '../features/orders/presentation/cubit/order_history_cubit.dart';
 import '../features/orders/presentation/cubit/order_summary_cubit.dart';
 import '../features/orders/presentation/pages/my_orders_page.dart';
+import '../features/orders/presentation/pages/order_activity_page.dart';
 import '../features/orders/presentation/pages/order_details_page.dart';
 import '../features/orders/presentation/pages/order_list_page.dart';
+import '../features/orders/presentation/widgets/order_sheet.dart';
+import '../features/remarks/domain/remark.dart';
+import '../features/remarks/presentation/cubit/remarks_cubit.dart';
 import 'placeholder_page.dart';
 
 /// Every route path in the app.
@@ -182,14 +188,40 @@ GoRouter createRouter(AuthBloc authBloc) {
             routes: [
               GoRoute(
                 path: 'activity',
-                builder: (context, state) => ActivityPlaceholderPage(
-                  orderId: state.pathParameters['id']!,
-                  initialTab: switch (state.uri.queryParameters['tab']) {
-                    'invoices' => 1,
-                    'remarks' => 2,
-                    _ => 0,
-                  },
-                ),
+                pageBuilder: (context, state) {
+                  final id = state.pathParameters['id']!;
+                  final author = switch (authBloc.state) {
+                    Authenticated(:final user) => RemarkAuthor(
+                      uid: user.uid,
+                      name: user.name,
+                    ),
+                    _ => null,
+                  };
+                  return OrderSheet.page(
+                    key: state.pageKey,
+                    barrierLabel: 'Close order activity',
+                    child: MultiBlocProvider(
+                      providers: [
+                        BlocProvider(
+                          create: (_) => getIt<OrderHistoryCubit>()..load(id),
+                        ),
+                        BlocProvider(
+                          create: (_) => getIt<InvoiceHistoryCubit>()..load(id),
+                        ),
+                        BlocProvider(
+                          create: (_) =>
+                              getIt<RemarksCubit>()..watch(id, author: author),
+                        ),
+                      ],
+                      child: OrderActivityPage(
+                        orderId: id,
+                        initialTab: ActivityTab.fromQuery(
+                          state.uri.queryParameters['tab'],
+                        ),
+                      ),
+                    ),
+                  );
+                },
               ),
               GoRoute(
                 path: 'track',

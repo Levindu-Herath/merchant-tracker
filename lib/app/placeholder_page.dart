@@ -56,50 +56,6 @@ class PlaceholderPage extends StatelessWidget {
   }
 }
 
-/// Order activity placeholder with its three tabs.
-class ActivityPlaceholderPage extends StatelessWidget {
-  /// Creates the activity placeholder, opening on [initialTab].
-  const ActivityPlaceholderPage({
-    super.key,
-    required this.orderId,
-    this.initialTab = 0,
-  });
-
-  /// The order shown.
-  final String orderId;
-
-  /// 0 history, 1 invoices, 2 remarks.
-  final int initialTab;
-
-  @override
-  Widget build(BuildContext context) {
-    const tabs = ['Order history', 'Invoice history', 'Remarks'];
-    return DefaultTabController(
-      length: tabs.length,
-      initialIndex: initialTab.clamp(0, tabs.length - 1),
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(orderId),
-          bottom: TabBar(
-            isScrollable: true,
-            tabs: [for (final t in tabs) Tab(text: t)],
-          ),
-        ),
-        body: TabBarView(
-          children: [
-            for (final t in tabs)
-              _PlaceholderBody(
-                title: t,
-                route: '/orders/$orderId/activity',
-                actions: const [],
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _PlaceholderBody extends StatelessWidget {
   const _PlaceholderBody({
     required this.title,
