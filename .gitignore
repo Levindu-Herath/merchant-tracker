@@ -50,3 +50,6 @@ app.*.map.json
 # Environment config (commit only the example)
 /env/*.json
 !/env/example.json
+
+tools/seed/.env
+tools/seed/node_modules/

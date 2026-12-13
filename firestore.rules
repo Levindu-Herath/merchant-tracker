@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    function myMerchant() { return request.auth.token.merchantId; }
+    function ownsOrder(orderId) {
+      return signedIn() &&
+        get(/databases/$(db)/documents/orders/$(orderId)).data.merchantId == myMerchant();
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow write: if false;
+      match /fcmTokens/{token} { allow read, create, delete: if isOwner(uid); }
+      match /notifications/{id} {
+        allow read: if isOwner(uid);
+        allow update: if isOwner(uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+      }
+      match /exports/{id} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid)
+          && request.resource.data.keys().hasOnly(['fileName', 'statusFilter', 'orderCount', 'sizeBytes', 'dataBase64', 'createdAt'])
+          && request.resource.data.dataBase64 is string
+          && request.resource.data.dataBase64.size() < 950000
+          && request.resource.data.createdAt == request.time;
+        allow update, delete: if false;
+      }
+    }
+
+    match /orders/{orderId} {
+      allow read: if signedIn() && resource.data.merchantId == myMerchant();
+      allow write: if false;
+      match /events/{id} { allow read: if ownsOrder(orderId); allow write: if false; }
+      match /remarks/{id} {
+        allow read: if ownsOrder(orderId);
+        allow create: if ownsOrder(orderId)
+          && request.resource.data.keys().hasOnly(['text', 'tags', 'authorUid', 'authorName', 'createdAt', 'readBy'])
+          && request.resource.data.authorUid == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
+          && request.resource.data.createdAt == request.time;
+        allow update, delete: if false;
+      }
+    }
+  }
+}
