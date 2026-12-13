@@ -10,11 +10,12 @@ import '../../../../app/theme/text_styles.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_error_view.dart';
-import '../../../../core/widgets/main_app_bar.dart';
 import '../../../../core/widgets/shimmer_box.dart';
 import '../../../../core/widgets/status_chip.dart';
+import '../../../../core/widgets/timeline_tile.dart';
 import '../../domain/order.dart';
 import '../cubit/order_details_cubit.dart';
+import '../widgets/order_sheet.dart';
 import '../widgets/order_status_style.dart';
 
 /// View Order Details: a rounded sheet over the list (or over My Orders
@@ -33,108 +34,63 @@ class OrderDetailsPage extends StatelessWidget {
   /// Key of the chevron that opens the activity tabs, for tests.
   static const activityKey = Key('order_details_activity');
 
-  /// The route page: see-through, so the screen it was opened from stays
-  /// visible, dimmed, behind the sheet.
+  /// The route page: see-through, over the screen it was opened from.
   static Page<void> sheetPage({required LocalKey key, required Widget child}) =>
-      CustomTransitionPage<void>(
+      OrderSheet.page(
         key: key,
-        opaque: false,
-        barrierDismissible: true,
-        barrierColor: AppColors.scrim,
         barrierLabel: 'Close order details',
         child: child,
-        transitionsBuilder: (context, animation, _, child) => SlideTransition(
-          position: Tween(begin: const Offset(0, 0.08), end: Offset.zero)
-              .animate(
-                CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
-              ),
-          child: FadeTransition(opacity: animation, child: child),
-        ),
       );
 
   /// Pops back to the list; opened directly, goes to My Orders.
-  static void close(BuildContext context) =>
-      context.canPop() ? context.pop() : context.go(AppRoutes.orders);
+  static void close(BuildContext context) => OrderSheet.close(context);
 
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<OrderDetailsCubit>();
-    return SafeArea(
-      child: Padding(
-        // Below the app bar of the screen underneath, as in the frame.
-        padding: AppSizes.detailsSheetMargin.add(
-          const EdgeInsets.only(top: MainAppBar.height),
-        ),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: AppSizes.maxContentWidth,
-            ),
-            child: Material(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(AppRadii.card),
-              clipBehavior: Clip.antiAlias,
-              child: Column(
-                children: [
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: IconButton(
-                      key: closeKey,
-                      tooltip: 'Close',
-                      icon: const Icon(
-                        Icons.close,
-                        size: 20,
-                        color: AppColors.textSecondary,
-                      ),
-                      onPressed: () => close(context),
-                    ),
-                  ),
-                  Text(
-                    'View Order Details',
-                    style: AppTextStyles.sheetTitle,
-                    semanticsLabel: 'View order details',
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  Expanded(
-                    child: BlocBuilder<OrderDetailsCubit, OrderDetailsState>(
-                      builder: (context, state) => switch (state) {
-                        OrderDetailsInitial() ||
-                        OrderDetailsLoading() => const _Skeleton(),
-                        OrderDetailsLoaded(:final order) => _Timeline(
-                          order: order,
-                        ),
-                        OrderDetailsNotFound(:final message) => AppErrorView(
-                          message: message,
-                          icon: Icons.search_off,
-                          actionLabel: 'Back',
-                          onRetry: () => close(context),
-                        ),
-                        OrderDetailsFailure(:final failure) => AppErrorView(
-                          message: failure.message,
-                          icon: failure is NoConnectionFailure
-                              ? Icons.wifi_off
-                              : Icons.error_outline,
-                          onRetry: cubit.retry,
-                        ),
-                      },
-                    ),
-                  ),
-                  IconButton(
-                    key: activityKey,
-                    tooltip: 'Order activity',
-                    icon: const Icon(
-                      Icons.keyboard_double_arrow_down,
-                      color: AppColors.textPrimary,
-                    ),
-                    onPressed: () =>
-                        context.push(AppRoutes.orderActivity(orderId)),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                ],
-              ),
+    return OrderSheet(
+      closeKey: closeKey,
+      child: Column(
+        children: [
+          Text(
+            'View Order Details',
+            style: AppTextStyles.sheetTitle,
+            semanticsLabel: 'View order details',
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Expanded(
+            child: BlocBuilder<OrderDetailsCubit, OrderDetailsState>(
+              builder: (context, state) => switch (state) {
+                OrderDetailsInitial() ||
+                OrderDetailsLoading() => const _Skeleton(),
+                OrderDetailsLoaded(:final order) => _Timeline(order: order),
+                OrderDetailsNotFound(:final message) => AppErrorView(
+                  message: message,
+                  icon: Icons.search_off,
+                  actionLabel: 'Back',
+                  onRetry: () => close(context),
+                ),
+                OrderDetailsFailure(:final failure) => AppErrorView(
+                  message: failure.message,
+                  icon: failure is NoConnectionFailure
+                      ? Icons.wifi_off
+                      : Icons.error_outline,
+                  onRetry: cubit.retry,
+                ),
+              },
             ),
           ),
-        ),
+          IconButton(
+            key: activityKey,
+            tooltip: 'Order activity',
+            icon: const Icon(
+              Icons.keyboard_double_arrow_down,
+              color: AppColors.textPrimary,
+            ),
+            onPressed: () => context.push(AppRoutes.orderActivity(orderId)),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
       ),
     );
   }
@@ -222,8 +178,7 @@ class _Timeline extends StatelessWidget {
   }
 }
 
-/// One timeline step: a dot and the line down the left, content on the
-/// right. The [last] step ends the line with a second dot.
+/// A timeline step with an optional heading above its lines.
 class _Step extends StatelessWidget {
   const _Step({required this.child, this.heading, this.last = false});
 
@@ -234,58 +189,19 @@ class _Step extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final heading = this.heading;
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    return TimelineTile(
+      isLast: last,
+      endDot: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: AppSizes.timelineGutter,
-            child: Column(
-              children: [
-                const _Dot(),
-                const Expanded(
-                  child: VerticalDivider(
-                    width: AppSizes.timelineLine,
-                    thickness: AppSizes.timelineLine,
-                    color: AppColors.timeline,
-                  ),
-                ),
-                if (last) const _Dot(),
-              ],
-            ),
-          ),
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.only(bottom: last ? 0 : AppSpacing.xxxl),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (heading != null) ...[
-                    Text(heading, style: AppTextStyles.detailHeading),
-                    const SizedBox(height: AppSpacing.md),
-                  ],
-                  child,
-                ],
-              ),
-            ),
-          ),
+          if (heading != null) ...[
+            Text(heading, style: AppTextStyles.detailHeading),
+            const SizedBox(height: AppSpacing.md),
+          ],
+          child,
         ],
       ),
-    );
-  }
-}
-
-class _Dot extends StatelessWidget {
-  const _Dot();
-
-  @override
-  Widget build(BuildContext context) {
-    return const DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.timeline,
-        shape: BoxShape.circle,
-      ),
-      child: SizedBox.square(dimension: AppSizes.timelineDot),
     );
   }
 }
