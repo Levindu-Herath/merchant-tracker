@@ -21,6 +21,7 @@ import '../../features/orders/data/order_live_data_source.dart';
 import '../../features/orders/data/order_remote_data_source.dart';
 import '../../features/orders/data/order_repository_impl.dart';
 import '../../features/orders/domain/order_repository.dart';
+import '../../features/orders/presentation/bloc/order_list_bloc.dart';
 import '../../features/orders/presentation/cubit/order_summary_cubit.dart';
 import '../config/env.dart';
 import '../error/result.dart';
@@ -118,6 +119,9 @@ void configureDependencies() {
     )
     ..registerFactory<OrderSummaryCubit>(
       () => OrderSummaryCubit(getIt<OrderRepository>()),
+    )
+    ..registerFactory<OrderListBloc>(
+      () => OrderListBloc(getIt<OrderRepository>()),
     )
     // Services
     ..registerLazySingleton<NotificationService>(

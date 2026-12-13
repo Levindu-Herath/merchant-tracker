@@ -133,6 +133,16 @@ abstract final class AppSizes {
 
   /// Left and right inset of the tiles in an open status row.
   static const double statusTileInset = 13;
+
+  /// Order list rows: 57 in Merchant Orders 3, taller here for the
+  /// customer name under the ID.
+  static const double orderRowHeight = 64;
+
+  /// Space between order list rows.
+  static const double orderRowGap = 8;
+
+  /// Sides of the order list, header and search box (18 in the frame).
+  static const double orderListInset = 18;
 }
 
 /// Shadows from the Figma frames.
@@ -154,6 +164,30 @@ abstract final class AppShadows {
 
 /// Input decorations that differ from the default boxed field.
 abstract final class AppInputs {
+  /// White rounded search box above a list, with a search icon and an
+  /// optional clear button.
+  static InputDecoration search({required String hint, Widget? suffix}) {
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppRadii.input),
+      borderSide: const BorderSide(color: AppColors.border),
+    );
+    return InputDecoration(
+      hintText: hint,
+      hintStyle: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
+      filled: true,
+      fillColor: AppColors.surface,
+      isDense: true,
+      contentPadding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      prefixIcon: const Icon(Icons.search, color: AppColors.textSecondary),
+      suffixIcon: suffix,
+      border: border,
+      enabledBorder: border,
+      focusedBorder: border.copyWith(
+        borderSide: const BorderSide(color: AppColors.accent, width: 1.5),
+      ),
+    );
+  }
+
   /// Underlined field with a leading icon, as on Login 12 and the Forgot
   /// password card.
   static InputDecoration underline({

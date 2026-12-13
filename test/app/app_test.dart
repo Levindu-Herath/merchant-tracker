@@ -8,8 +8,11 @@ import 'package:merchant_tracker/features/auth/presentation/bloc/auth_bloc.dart'
 import 'package:merchant_tracker/features/auth/presentation/pages/login_page.dart';
 import 'package:merchant_tracker/features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import 'package:merchant_tracker/features/dashboard/presentation/cubit/status_stats_cubit.dart';
+import 'package:merchant_tracker/features/orders/domain/order_page.dart';
 import 'package:merchant_tracker/features/orders/domain/order_repository.dart';
 import 'package:merchant_tracker/features/orders/domain/order_status.dart';
+import 'package:merchant_tracker/features/orders/domain/order_summary.dart';
+import 'package:merchant_tracker/features/orders/presentation/bloc/order_list_bloc.dart';
 import 'package:merchant_tracker/features/orders/presentation/cubit/order_summary_cubit.dart';
 import 'package:merchant_tracker/features/orders/presentation/pages/my_orders_page.dart';
 import 'package:mocktail/mocktail.dart';
@@ -55,7 +58,29 @@ void main() {
     when(() => orders.watchStatuses(any())).thenAnswer(
       (_) => Stream.value(const Ok({'CF0003034': OrderStatus.delivered})),
     );
-    getIt.registerFactory(() => OrderSummaryCubit(orders));
+    when(() => orders.getOrders(status: OrderStatus.delivered)).thenAnswer(
+      (_) async => Ok(
+        OrderPage(
+          items: [
+            OrderSummary(
+              id: 'CF0003034',
+              status: OrderStatus.delivered,
+              customerName: 'Nimal Perera',
+              destinationCity: 'Colombo',
+              codCents: 250000,
+              createdAt: DateTime.utc(2026, 12, 1),
+            ),
+          ],
+          page: 1,
+          limit: 20,
+          total: 1,
+          hasMore: false,
+        ),
+      ),
+    );
+    getIt
+      ..registerFactory(() => OrderSummaryCubit(orders))
+      ..registerFactory(() => OrderListBloc(orders));
   });
 
   testWidgets('signed out lands on login, sign in opens the dashboard, '
@@ -93,7 +118,8 @@ void main() {
     expect(find.byKey(MyOrdersPage.tileKey('all')), findsOneWidget);
     await tester.tap(find.byKey(MyOrdersPage.tileKey('delivered')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Order CF0003034'));
+    expect(find.text('Delivered'), findsWidgets);
+    await tester.tap(find.text('CF0003034'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Remarks'));
     await tester.pumpAndSettle();
