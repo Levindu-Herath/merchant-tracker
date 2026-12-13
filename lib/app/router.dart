@@ -10,6 +10,10 @@ import '../features/auth/presentation/cubit/forgot_password_cubit.dart';
 import '../features/auth/presentation/pages/forgot_password_page.dart';
 import '../features/auth/presentation/pages/login_page.dart';
 import '../features/auth/presentation/pages/splash_page.dart';
+import '../features/dashboard/presentation/cubit/dashboard_cubit.dart';
+import '../features/dashboard/presentation/cubit/status_stats_cubit.dart';
+import '../features/dashboard/presentation/pages/dashboard_page.dart';
+import '../features/dashboard/presentation/pages/status_stats_page.dart';
 import 'placeholder_page.dart';
 
 /// Every route path in the app.
@@ -96,23 +100,16 @@ GoRouter createRouter(AuthBloc authBloc) {
       ),
       GoRoute(
         path: AppRoutes.dashboard,
-        builder: (context, state) => PlaceholderPage(
-          title: 'Dashboard',
-          route: state.uri.toString(),
-          showDrawer: true,
-          actions: [
-            PlaceholderAction(
-              'Status statistics',
-              () => context.push(AppRoutes.dashboardStatus),
-            ),
-          ],
+        builder: (context, state) => BlocProvider(
+          create: (_) => getIt<DashboardCubit>()..load(),
+          child: const DashboardPage(),
         ),
         routes: [
           GoRoute(
             path: 'status',
-            builder: (context, state) => PlaceholderPage(
-              title: 'Status statistics',
-              route: state.uri.toString(),
+            builder: (context, state) => BlocProvider(
+              create: (_) => getIt<StatusStatsCubit>()..load(),
+              child: const StatusStatsPage(),
             ),
           ),
         ],

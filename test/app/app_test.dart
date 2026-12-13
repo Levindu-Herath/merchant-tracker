@@ -6,9 +6,12 @@ import 'package:merchant_tracker/core/error/failures.dart';
 import 'package:merchant_tracker/core/error/result.dart';
 import 'package:merchant_tracker/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:merchant_tracker/features/auth/presentation/pages/login_page.dart';
+import 'package:merchant_tracker/features/dashboard/presentation/cubit/dashboard_cubit.dart';
+import 'package:merchant_tracker/features/dashboard/presentation/cubit/status_stats_cubit.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../features/auth/auth_fixtures.dart';
+import '../features/dashboard/dashboard_fixtures.dart';
 
 void main() {
   late MockAuthRepository repo;
@@ -34,10 +37,23 @@ void main() {
     getIt.registerLazySingleton<AuthBloc>(
       () => AuthBloc(repository: repo, rememberMe: rememberMe),
     );
+    final dashboard = MockDashboardRepository();
+    when(() => dashboard.getSummary())
+        .thenAnswer((_) async => const Ok(testSummary));
+    when(() => dashboard.getStatusSummary())
+        .thenAnswer((_) async => Ok(testStatusRows()));
+    getIt
+      ..registerFactory(() => DashboardCubit(dashboard))
+      ..registerFactory(() => StatusStatsCubit(dashboard));
   });
 
   testWidgets('signed out lands on login, sign in opens the dashboard, '
       'drawer navigates and logs out', (tester) async {
+    // The Figma frame size, so the Dashboard cards fit as designed.
+    tester.view
+      ..physicalSize = const Size(1125, 2436)
+      ..devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(const App());
     await tester.pumpAndSettle();
     expect(find.byKey(LoginPage.submitKey), findsOneWidget);
@@ -46,7 +62,16 @@ void main() {
     await tester.enterText(find.byKey(LoginPage.passwordKey), 'pw');
     await tester.tap(find.byKey(LoginPage.submitKey));
     await tester.pumpAndSettle();
-    expect(find.text('/dashboard'), findsOneWidget);
+    expect(find.text('Orders Statistics'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('show details'), 100);
+    await tester.tap(find.text('show details'));
+    await tester.pumpAndSettle();
+    expect(find.text('Status Statistics'), findsOneWidget);
+    expect(find.text('Draft'), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('Orders Statistics'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();

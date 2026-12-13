@@ -10,7 +10,11 @@ void main() {
 
     test('format', () {
       for (final bad in ['shop', 'shop@', '@example.com', 'a b@c.d', 'a@b']) {
-        expect(Validators.email(bad), 'Enter a valid email address.', reason: bad);
+        expect(
+          Validators.email(bad),
+          'Enter a valid email address.',
+          reason: bad,
+        );
       }
     });
 

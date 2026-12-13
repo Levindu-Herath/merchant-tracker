@@ -14,6 +14,9 @@ abstract final class AppRadii {
   /// Cards and sheets.
   static const double card = 16;
 
+  /// Dashboard stat cards and Status Statistics rows (Figma 8).
+  static const double panel = 8;
+
   /// Status chips (pill).
   static const double chip = 100;
 }
@@ -70,10 +73,57 @@ abstract final class AppSizes {
 
   /// Spinner inside a button.
   static const double buttonSpinner = 20;
+
+  /// Figma image icons on the Dashboard stats.
+  static const double statIcon = 45;
+
+  /// Icon on the Status Statistics card and the expanded row tiles.
+  static const double tileIcon = 50;
+
+  /// Coloured circle behind a status icon.
+  static const double statusCircle = 40;
+
+  /// Icon inside the status circle.
+  static const double statusGlyph = 22;
+
+  /// Collapsed Status Statistics row.
+  static const double statusRowHeight = 57;
+
+  /// "No of Orders" and "Delivery Charge" tiles.
+  static const double statusTileHeight = 104;
+
+  /// Content width on wide screens, so cards keep the phone proportions.
+  static const double maxContentWidth = 480;
+
+  /// Dashboard cards: 15 from the sides, 19 below the app bar.
+  static const dashboardPadding = EdgeInsets.fromLTRB(15, 19, 15, 0);
+
+  /// Inside the Status Statistics card on the Dashboard.
+  static const statusCardPadding = EdgeInsets.fromLTRB(33, 8, 24, 8);
+
+  /// Status Statistics rows: 17 from the sides.
+  static const statusListPadding = EdgeInsets.fromLTRB(17, 4, 17, 0);
+
+  /// The Status Statistics card on the Dashboard.
+  static const double statusCardHeight = 66;
+
+  /// Space between Status Statistics rows.
+  static const double statusRowGap = 10;
+
+  /// Left and right inset inside a status row.
+  static const double statusRowInset = 10;
+
+  /// Left and right inset of the tiles in an open status row.
+  static const double statusTileInset = 13;
 }
 
 /// Shadows from the Figma frames.
 abstract final class AppShadows {
+  /// Cards on the Dashboard and Status Statistics: (0, 4), blur 4, 10%.
+  static const card = [
+    BoxShadow(color: AppColors.cardShadow, offset: Offset(0, 4), blurRadius: 4),
+  ];
+
   /// Glow under the gradient buttons: offset (-1, 1), blur 8.
   static const button = [
     BoxShadow(
