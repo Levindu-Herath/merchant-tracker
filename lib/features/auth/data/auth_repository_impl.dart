@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../../core/error/failures.dart';
+import '../../../core/error/firebase_failures.dart';
 import '../../../core/error/result.dart';
 import '../../../core/utils/logger.dart';
 import '../domain/auth_repository.dart';
@@ -191,12 +192,7 @@ Failure mapAuthError(Object error) => switch (error) {
     'no-current-user' => const SessionExpiredFailure(),
     _ => const UnexpectedFailure(),
   },
-  FirebaseException(:final code) => switch (code) {
-    'unavailable' => const NoConnectionFailure(),
-    'deadline-exceeded' => const TimeoutFailure(),
-    'permission-denied' => const ForbiddenFailure(),
-    _ => const UnexpectedFailure(),
-  },
+  FirebaseException() => firestoreFailure(error),
   FormatException() => const AccountNotSetUpFailure(),
   _ => Failure.fromException(error),
 };

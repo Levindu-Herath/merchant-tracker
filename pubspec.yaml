@@ -73,6 +73,7 @@ dev_dependencies:
   bloc_test: ^10.0.1
   mocktail: ^1.0.5
   flutter_native_splash: ^2.4.4
+  fake_cloud_firestore: ^4.5.0
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -84,6 +85,7 @@ flutter:
   assets:
     - assets/images/logo.png
     - assets/images/delivery_boy.gif
+    - assets/images/dashboard/
 
   # Inter, from the Figma frames. Bundled so the app works offline.
   # Licence: assets/fonts/Inter-OFL.txt (SIL Open Font License 1.1).
@@ -98,3 +100,5 @@ flutter:
           weight: 600
         - asset: assets/fonts/Inter-Bold.ttf
           weight: 700
+        - asset: assets/fonts/Inter-ExtraBold.ttf
+          weight: 800

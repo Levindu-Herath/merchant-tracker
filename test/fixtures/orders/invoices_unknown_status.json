@@ -1,0 +1,11 @@
+{
+  "data": [
+    {
+      "status": "refunded",
+      "amountCents": 9653000,
+      "actorName": "Demo Admin",
+      "actorRole": "Super Admin",
+      "createdAt": "2026-12-11T01:23:12Z"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "data": [
+    {
+      "id": "CF0003068",
+      "status": "draft",
+      "customerName": "Mr. Tharindu Sivakumar",
+      "destinationCity": "Polonnaruwa",
+      "codCents": 599000,
+      "createdAt": "2026-12-13T01:42:59Z"
+    },
+    {
+      "id": "CF0004349",
+      "status": "draft",
+      "customerName": "Ms. Chamara Senanayake",
+      "destinationCity": "Moratuwa",
+      "codCents": 38999000,
+      "createdAt": "2026-12-13T01:38:39Z"
+    }
+  ]
+}

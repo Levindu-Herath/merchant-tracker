@@ -17,6 +17,9 @@ class FakeHttpAdapter implements HttpClientAdapter {
   /// Paths requested, in order.
   final requested = <String>[];
 
+  /// Full URIs requested, with query strings, in order.
+  final requestedUris = <Uri>[];
+
   /// A JSON reply with [status].
   static FakeReply json(String body, {int status = 200}) =>
       (status: status, body: body, contentType: Headers.jsonContentType);
@@ -28,6 +31,7 @@ class FakeHttpAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     requested.add(options.uri.path);
+    requestedUris.add(options.uri);
     final reply =
         routes[options.uri.path] ??
         (status: 404, body: '', contentType: 'text/plain');
