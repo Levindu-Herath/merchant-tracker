@@ -88,6 +88,17 @@ final class TooManyAttemptsFailure extends Failure {
     : super('Too many attempts. Wait a few minutes or reset your password.');
 }
 
+/// Signed in with an account that is not a merchant, e.g. an admin.
+final class NotMerchantFailure extends Failure {
+  const NotMerchantFailure() : super('This app is for merchant accounts.');
+}
+
+/// The account has no usable `users/{uid}` profile or merchant claim.
+final class AccountNotSetUpFailure extends Failure {
+  const AccountNotSetUpFailure()
+    : super('Your account is not set up yet. Contact support.');
+}
+
 /// Anything not covered above.
 final class UnexpectedFailure extends Failure {
   const UnexpectedFailure()
