@@ -15,6 +15,8 @@ import '../../features/auth/presentation/cubit/forgot_password_cubit.dart';
 import '../../features/dashboard/data/dashboard_remote_data_source.dart';
 import '../../features/dashboard/data/dashboard_repository_impl.dart';
 import '../../features/dashboard/domain/dashboard_repository.dart';
+import '../../features/dashboard/presentation/cubit/dashboard_cubit.dart';
+import '../../features/dashboard/presentation/cubit/status_stats_cubit.dart';
 import '../config/env.dart';
 import '../error/result.dart';
 import '../network/dio_client.dart';
@@ -89,6 +91,12 @@ void configureDependencies() {
     )
     ..registerLazySingleton<DashboardRepository>(
       () => DashboardRepositoryImpl(getIt<DashboardRemoteDataSource>()),
+    )
+    ..registerFactory<DashboardCubit>(
+      () => DashboardCubit(getIt<DashboardRepository>()),
+    )
+    ..registerFactory<StatusStatsCubit>(
+      () => StatusStatsCubit(getIt<DashboardRepository>()),
     )
     // Services
     ..registerLazySingleton<NotificationService>(

@@ -31,13 +31,21 @@ abstract final class Formatters {
   /// Cents as Sri Lankan rupees: 25,000 becomes "LKR 250.00" and
   /// 318,698,000 becomes "LKR 3,186,980.00". Integer maths only, so no
   /// rounding errors.
-  static String lkr(int cents) {
+  static String lkr(int cents) => 'LKR ${amount(cents)}';
+
+  /// Cents as a plain amount with two decimals, without the currency:
+  /// 5,037,150 becomes "50,371.50". For tight spaces with "LKR" nearby.
+  static String amount(int cents) {
     final sign = cents < 0 ? '-' : '';
     final abs = cents.abs();
     final rupees = _grouped.format(abs ~/ 100);
     final rest = (abs % 100).toString().padLeft(2, '0');
-    return 'LKR $sign$rupees.$rest';
+    return '$sign$rupees.$rest';
   }
+
+  /// Cents as a short rupee figure for cards: 2,630,000 cents (LKR 26,300)
+  /// becomes "26.3k". Rounded to whole rupees first.
+  static String compactRupees(int cents) => compact((cents / 100).round());
 
   /// A count with thousands separators: 1234 becomes "1,234".
   static String count(int value) => _grouped.format(value);

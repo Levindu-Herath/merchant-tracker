@@ -10,37 +10,37 @@ enum OrderStatus {
   confirmed('confirmed', 'Confirmed'),
 
   /// A rider is on the way to collect it.
-  pickupRiderAssigned('pickup_rider_assigned', 'Pickup rider assigned'),
+  pickupRiderAssigned('pickup_rider_assigned', 'Pickup Rider Assigned'),
 
   /// Collected from the merchant.
-  pickedUp('picked_up', 'Picked up'),
+  pickedUp('picked_up', 'Picked Up'),
 
   /// At the origin warehouse.
   receivedOriginWarehouse(
     'received_origin_warehouse',
-    'Received at origin warehouse',
+    'Received at Origin Warehouse',
   ),
 
   /// Between warehouses.
-  inTransit('in_transit', 'In transit'),
+  inTransit('in_transit', 'In Transit'),
 
   /// At the destination warehouse.
   receivedDestinationWarehouse(
     'received_destination_warehouse',
-    'Received at destination warehouse',
+    'Received at Destination Warehouse',
   ),
 
   /// With the delivery rider.
-  outForDelivery('out_for_delivery', 'Out for delivery'),
+  outForDelivery('out_for_delivery', 'Out for Delivery'),
 
   /// Delivered. Final.
   delivered('delivered', 'Delivered'),
 
   /// Part of the order was delivered. Final.
-  partiallyDelivered('partially_delivered', 'Partially delivered'),
+  partiallyDelivered('partially_delivered', 'Partially Delivered'),
 
   /// The delivery attempt failed.
-  failedToDeliver('failed_to_deliver', 'Failed to deliver'),
+  failedToDeliver('failed_to_deliver', 'Failed to Deliver'),
 
   /// A new delivery date was set.
   rescheduled('rescheduled', 'Rescheduled'),
@@ -56,7 +56,7 @@ enum OrderStatus {
   /// The API code, such as `out_for_delivery`.
   final String code;
 
-  /// Short label for the UI.
+  /// Short label for the UI, in the Title Case the Figma frames use.
   final String label;
 
   static final Map<String, OrderStatus> _byCode = {

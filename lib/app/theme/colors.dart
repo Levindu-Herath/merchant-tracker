@@ -55,6 +55,36 @@ abstract final class AppColors {
   static const buttonShadow = Color(0x947E72F2);
 
   /// Errors and destructive actions.
+  /// Labels under the Dashboard numbers (Figma #6C6868).
+  static const statLabel = Color(0xFF6C6868);
+
+  /// Status Statistics row text (Figma #606060).
+  static const rowText = Color(0xFF606060);
+
+  /// "show details" on the Dashboard (Figma #6ACCF5).
+  static const detailsLink = Color(0xFF6ACCF5);
+
+  /// "see more" on Status Statistics (Figma #68B6EF).
+  static const seeMore = Color(0xFF68B6EF);
+
+  /// "Powered by" footer (Figma #979797).
+  static const footer = Color(0xFF979797);
+
+  /// "No of Orders" tile (Figma #ECF7FE).
+  static const tileOrders = Color(0xFFECF7FE);
+
+  /// "Delivery Charge" tile: #65C0FC at 12% (Figma #65C0FC1F).
+  static const tileCharge = Color(0x1F65C0FC);
+
+  /// Card shadow: black at 10% (Figma #0000001A).
+  static const cardShadow = Color(0x1A000000);
+
+  /// Shimmer base and highlight while loading.
+  static const shimmerBase = Color(0xFFE8EDF3);
+
+  /// Shimmer highlight.
+  static const shimmerHighlight = Color(0xFFF7F9FC);
+
   static const error = Color(0xFFD64545);
 
   /// Positive outcomes.
@@ -80,4 +110,45 @@ abstract final class AppGradients {
     end: Alignment(-0.05, 1),
     colors: [AppColors.primaryLight, AppColors.primary],
   );
+}
+
+/// Circle colours behind the order status icons on Status Statistics.
+/// Purple, orange, green, red, teal and blue are from the Figma frame; the
+/// rest fill in statuses the frame does not show.
+abstract final class StatusCircleColors {
+  /// Pickup rider assigned (Figma #7E72F2).
+  static const purple = Color(0xFF7E72F2);
+
+  /// Picked up (Figma #FF9F43).
+  static const orange = Color(0xFFFF9F43);
+
+  /// Confirmed (Figma #28C76F).
+  static const green = Color(0xFF28C76F);
+
+  /// Cancelled (Figma #EA5455).
+  static const red = Color(0xFFEA5455);
+
+  /// Delivered (Figma #72F2E3).
+  static const teal = Color(0xFF72F2E3);
+
+  /// Partially delivered (Figma #0598D1).
+  static const blue = Color(0xFF0598D1);
+
+  /// Draft and unknown.
+  static const grey = Color(0xFFA8AAAE);
+
+  /// Received at a warehouse.
+  static const cyan = Color(0xFF00CFE8);
+
+  /// In transit.
+  static const indigo = Color(0xFF4B6CEB);
+
+  /// Out for delivery.
+  static const amber = Color(0xFFF5B400);
+
+  /// Failed to deliver.
+  static const crimson = Color(0xFFC0392B);
+
+  /// Rescheduled.
+  static const pink = Color(0xFFE056A0);
 }

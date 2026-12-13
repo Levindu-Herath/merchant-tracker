@@ -119,4 +119,79 @@ abstract final class AppTextStyles {
     fontWeight: FontWeight.w500,
     color: AppColors.error,
   );
+
+  /// App bar title on the Dashboard: Inter Bold 20, black.
+  static const pageTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 20,
+    fontWeight: FontWeight.w700,
+    color: AppColors.ink,
+  );
+
+  /// Dashboard card headings and the Status Statistics title: Inter
+  /// Medium 16, black.
+  static const sectionTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 16,
+    fontWeight: FontWeight.w500,
+    color: AppColors.ink,
+  );
+
+  /// Orders Statistics numbers: Inter ExtraBold 24.
+  static const statValueLarge = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 24,
+    fontWeight: FontWeight.w800,
+    color: AppColors.ink,
+  );
+
+  /// Finance Statistics numbers: Inter ExtraBold 20.
+  static const statValue = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 20,
+    fontWeight: FontWeight.w800,
+    color: AppColors.ink,
+  );
+
+  /// Labels under the Dashboard numbers: Inter Medium 16, #6C6868.
+  static const statLabel = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 16,
+    fontWeight: FontWeight.w500,
+    color: AppColors.statLabel,
+  );
+
+  /// "show details": Inter Medium 16, #6ACCF5.
+  static const detailsLink = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 16,
+    fontWeight: FontWeight.w500,
+    color: AppColors.detailsLink,
+  );
+
+  /// "see more": Inter Medium 16, #68B6EF.
+  static const seeMore = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 16,
+    fontWeight: FontWeight.w500,
+    color: AppColors.seeMore,
+  );
+
+  /// Status Statistics rows: SemiBold 14, line 18, #606060. Figma uses
+  /// Montserrat here; the app keeps Inter throughout.
+  static const row = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    height: 18 / 14,
+    color: AppColors.rowText,
+  );
+
+  /// "Powered by curfox.lk": Inter Bold 11, #979797.
+  static const footer = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11,
+    fontWeight: FontWeight.w700,
+    color: AppColors.footer,
+  );
 }
