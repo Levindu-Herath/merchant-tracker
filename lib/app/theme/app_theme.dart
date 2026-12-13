@@ -107,6 +107,24 @@ abstract final class AppSizes {
   /// The Status Statistics card on the Dashboard.
   static const double statusCardHeight = 66;
 
+  /// My Orders tiles: 144 square in the Figma frame.
+  static const double orderTile = 144;
+
+  /// Icon on the first-row My Orders tiles.
+  static const double orderTileHeroIcon = 60;
+
+  /// Icon on the other My Orders tiles.
+  static const double orderTileIcon = 54;
+
+  /// My Orders grid: 28 from the sides, 24 below the app bar.
+  static const orderGridPadding = EdgeInsets.fromLTRB(28, 24, 28, 24);
+
+  /// Gap between My Orders columns.
+  static const double orderGridColumnGap = 31;
+
+  /// Gap between My Orders rows.
+  static const double orderGridRowGap = 22;
+
   /// Space between Status Statistics rows.
   static const double statusRowGap = 10;
 

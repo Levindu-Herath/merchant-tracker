@@ -14,6 +14,8 @@ import '../features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import '../features/dashboard/presentation/cubit/status_stats_cubit.dart';
 import '../features/dashboard/presentation/pages/dashboard_page.dart';
 import '../features/dashboard/presentation/pages/status_stats_page.dart';
+import '../features/orders/presentation/cubit/order_summary_cubit.dart';
+import '../features/orders/presentation/pages/my_orders_page.dart';
 import 'placeholder_page.dart';
 
 /// Every route path in the app.
@@ -116,20 +118,16 @@ GoRouter createRouter(AuthBloc authBloc) {
       ),
       GoRoute(
         path: AppRoutes.orders,
-        builder: (context, state) => PlaceholderPage(
-          title: 'My Orders',
-          route: state.uri.toString(),
-          showDrawer: true,
-          actions: [
-            PlaceholderAction(
-              'All orders',
-              () => context.push(AppRoutes.ordersByStatus('all')),
-            ),
-            PlaceholderAction(
-              'Delivered orders',
-              () => context.push(AppRoutes.ordersByStatus('delivered')),
-            ),
-          ],
+        builder: (context, state) => BlocProvider(
+          create: (_) {
+            final cubit = getIt<OrderSummaryCubit>();
+            // The redirect only lets signed-in users here.
+            if (authBloc.state case Authenticated(:final user)) {
+              cubit.watch(user.merchantId);
+            }
+            return cubit;
+          },
+          child: const MyOrdersPage(),
         ),
         routes: [
           // Before ':id' so "status" is never read as an order ID.

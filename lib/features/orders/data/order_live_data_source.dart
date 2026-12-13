@@ -36,6 +36,10 @@ class FirestoreOrderLiveDataSource implements OrderLiveDataSource {
         .collection(ordersCollection)
         .where('merchantId', isEqualTo: merchantId)
         .snapshots()
+        // Offline with nothing cached, Firestore reports an empty result
+        // from the cache. That is "unknown", not "no orders", so wait for
+        // real data instead; the cubit times out if none arrives.
+        .where((snapshot) => !_emptyFromCache(snapshot))
         .map(
           (snapshot) => {
             for (final doc in snapshot.docs)
@@ -75,6 +79,9 @@ class FirestoreOrderLiveDataSource implements OrderLiveDataSource {
       createdAt: createdAt.toDate().toUtc(),
     );
   }
+
+  static bool _emptyFromCache(QuerySnapshot<Object?> snapshot) =>
+      snapshot.docs.isEmpty && snapshot.metadata.isFromCache;
 
   static String? _string(Object? value) => value is String ? value : null;
 }

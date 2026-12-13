@@ -8,10 +8,16 @@ import 'package:merchant_tracker/features/auth/presentation/bloc/auth_bloc.dart'
 import 'package:merchant_tracker/features/auth/presentation/pages/login_page.dart';
 import 'package:merchant_tracker/features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import 'package:merchant_tracker/features/dashboard/presentation/cubit/status_stats_cubit.dart';
+import 'package:merchant_tracker/features/orders/domain/order_repository.dart';
+import 'package:merchant_tracker/features/orders/domain/order_status.dart';
+import 'package:merchant_tracker/features/orders/presentation/cubit/order_summary_cubit.dart';
+import 'package:merchant_tracker/features/orders/presentation/pages/my_orders_page.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../features/auth/auth_fixtures.dart';
 import '../features/dashboard/dashboard_fixtures.dart';
+
+class _MockOrderRepository extends Mock implements OrderRepository {}
 
 void main() {
   late MockAuthRepository repo;
@@ -45,6 +51,11 @@ void main() {
     getIt
       ..registerFactory(() => DashboardCubit(dashboard))
       ..registerFactory(() => StatusStatsCubit(dashboard));
+    final orders = _MockOrderRepository();
+    when(() => orders.watchStatuses(any())).thenAnswer(
+      (_) => Stream.value(const Ok({'CF0003034': OrderStatus.delivered})),
+    );
+    getIt.registerFactory(() => OrderSummaryCubit(orders));
   });
 
   testWidgets('signed out lands on login, sign in opens the dashboard, '
@@ -77,9 +88,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('My Orders'));
     await tester.pumpAndSettle();
-    expect(find.text('/orders'), findsOneWidget);
+    expect(find.text('My Orders'), findsWidgets);
 
-    await tester.tap(find.text('Delivered orders'));
+    expect(find.byKey(MyOrdersPage.tileKey('all')), findsOneWidget);
+    await tester.tap(find.byKey(MyOrdersPage.tileKey('delivered')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Order CF0003034'));
     await tester.pumpAndSettle();

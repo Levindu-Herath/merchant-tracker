@@ -58,6 +58,9 @@ abstract final class AppColors {
   /// Labels under the Dashboard numbers (Figma #6C6868).
   static const statLabel = Color(0xFF6C6868);
 
+  /// Labels on the My Orders tiles (Figma #7C7070).
+  static const tileLabel = Color(0xFF7C7070);
+
   /// Status Statistics row text (Figma #606060).
   static const rowText = Color(0xFF606060);
 

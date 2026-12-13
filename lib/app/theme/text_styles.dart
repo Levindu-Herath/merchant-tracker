@@ -194,4 +194,29 @@ abstract final class AppTextStyles {
     fontWeight: FontWeight.w700,
     color: AppColors.footer,
   );
+
+  /// My Orders app bar title: Inter Medium 18, black.
+  static const pageTitleMedium = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 18,
+    fontWeight: FontWeight.w500,
+    color: AppColors.ink,
+  );
+
+  /// Smaller tile numbers on My Orders: Inter ExtraBold 18.
+  static const statValueSmall = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 18,
+    fontWeight: FontWeight.w800,
+    color: AppColors.ink,
+  );
+
+  /// My Orders tile labels: Inter Medium 16, #7C7070.
+  static const tileLabel = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 16,
+    fontWeight: FontWeight.w500,
+    height: 18 / 16,
+    color: AppColors.tileLabel,
+  );
 }

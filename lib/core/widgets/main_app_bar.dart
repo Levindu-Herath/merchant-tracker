@@ -11,10 +11,17 @@ import '../../app/theme/text_styles.dart';
 /// The page's Scaffold must have a drawer for the hamburger to work.
 class MainAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// Creates the bar.
-  const MainAppBar({super.key, this.title});
+  const MainAppBar({
+    super.key,
+    this.title,
+    this.titleStyle = AppTextStyles.pageTitle,
+  });
 
   /// Centred title, such as "Dashboard". Status Statistics has none.
   final String? title;
+
+  /// Style of [title]; My Orders uses a lighter one than Dashboard.
+  final TextStyle titleStyle;
 
   /// Figma navigation bar: 108 high including the 44 status bar.
   static const double height = 64;
@@ -39,9 +46,7 @@ class MainAppBar extends StatelessWidget implements PreferredSizeWidget {
           onPressed: () => Scaffold.of(context).openDrawer(),
         ),
       ),
-      title: title == null
-          ? null
-          : Text(title!, style: AppTextStyles.pageTitle),
+      title: title == null ? null : Text(title!, style: titleStyle),
       actions: [
         IconButton(
           icon: const Icon(Icons.notifications_none),
