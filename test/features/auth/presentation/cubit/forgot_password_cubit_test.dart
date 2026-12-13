@@ -14,9 +14,8 @@ void main() {
 
   setUp(() => repo = MockAuthRepository());
 
-  void stubReset(Result<void> result) => when(
-    () => repo.sendPasswordReset(any()),
-  ).thenAnswer((_) async => result);
+  void stubReset(Result<void> result) =>
+      when(() => repo.sendPasswordReset(any())).thenAnswer((_) async => result);
 
   blocTest<ForgotPasswordCubit, ForgotPasswordState>(
     'success shows the neutral sent message',
@@ -62,9 +61,9 @@ void main() {
   final pending = Completer<Result<void>>();
   blocTest<ForgotPasswordCubit, ForgotPasswordState>(
     'a second submit while sending is ignored',
-    setUp: () => when(
-      () => repo.sendPasswordReset(any()),
-    ).thenAnswer((_) => pending.future),
+    setUp: () =>
+        when(() => repo.sendPasswordReset(any()))
+            .thenAnswer((_) => pending.future),
     build: () => ForgotPasswordCubit(repo),
     act: (cubit) async {
       unawaited(cubit.submit('shop@example.com'));

@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -14,6 +15,7 @@ import '../../features/auth/presentation/cubit/forgot_password_cubit.dart';
 import '../config/env.dart';
 import '../error/result.dart';
 import '../network/dio_client.dart';
+import '../network/mock_response.dart';
 import '../services/notification_service.dart';
 import '../services/remember_me_store.dart';
 
@@ -54,6 +56,7 @@ void configureDependencies() {
       () => ForgotPasswordCubit(getIt<AuthRepository>()),
     )
     // Network
+    ..registerLazySingleton<MockResponseSettings>(MockResponseSettings.new)
     ..registerLazySingleton<Dio>(
       () => createDio(
         baseUrl: Env.mockBaseUrl,
@@ -66,7 +69,15 @@ void configureDependencies() {
             Err() => null,
           };
         },
-        onSessionExpired: () => getIt<AuthBloc>().add(const SessionExpired()),
+        onSessionExpired: () {
+          // A simulated 401 ends the session; clear it so the next login
+          // is not sent straight back out.
+          if (kDebugMode) {
+            getIt<MockResponseSettings>().value = SimulatedResponse.none;
+          }
+          getIt<AuthBloc>().add(const SessionExpired());
+        },
+        mockResponses: kDebugMode ? getIt<MockResponseSettings>() : null,
       ),
     )
     // Services
