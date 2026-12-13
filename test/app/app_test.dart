@@ -4,10 +4,12 @@ import 'package:merchant_tracker/app/app.dart';
 import 'package:merchant_tracker/core/di/injection.dart';
 import 'package:merchant_tracker/core/error/failures.dart';
 import 'package:merchant_tracker/core/error/result.dart';
+import 'package:merchant_tracker/core/services/file_service.dart';
 import 'package:merchant_tracker/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:merchant_tracker/features/auth/presentation/pages/login_page.dart';
 import 'package:merchant_tracker/features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import 'package:merchant_tracker/features/dashboard/presentation/cubit/status_stats_cubit.dart';
+import 'package:merchant_tracker/features/orders/domain/export_repository.dart';
 import 'package:merchant_tracker/features/orders/domain/order.dart';
 import 'package:merchant_tracker/features/orders/domain/order_event.dart';
 import 'package:merchant_tracker/features/orders/domain/order_page.dart';
@@ -15,6 +17,8 @@ import 'package:merchant_tracker/features/orders/domain/order_repository.dart';
 import 'package:merchant_tracker/features/orders/domain/order_status.dart';
 import 'package:merchant_tracker/features/orders/domain/order_summary.dart';
 import 'package:merchant_tracker/features/orders/presentation/bloc/order_list_bloc.dart';
+import 'package:merchant_tracker/features/orders/presentation/cubit/export_cubit.dart';
+import 'package:merchant_tracker/features/orders/presentation/cubit/exports_cubit.dart';
 import 'package:merchant_tracker/features/orders/presentation/cubit/invoice_history_cubit.dart';
 import 'package:merchant_tracker/features/orders/presentation/cubit/order_details_cubit.dart';
 import 'package:merchant_tracker/features/orders/presentation/cubit/order_history_cubit.dart';
@@ -32,6 +36,10 @@ import '../features/dashboard/dashboard_fixtures.dart';
 class _MockOrderRepository extends Mock implements OrderRepository {}
 
 class _MockRemarkRepository extends Mock implements RemarkRepository {}
+
+class _MockExportRepository extends Mock implements ExportRepository {}
+
+class _MockFileService extends Mock implements FileService {}
 
 void main() {
   late MockAuthRepository repo;
@@ -104,6 +112,9 @@ void main() {
         .thenAnswer((_) async => const Ok([]));
     when(() => orders.watchEvents('CF0003034'))
         .thenAnswer((_) => const Stream.empty());
+    final exports = _MockExportRepository();
+    when(() => exports.watchExports(any()))
+        .thenAnswer((_) => Stream.value(const Ok([])));
     final remarks = _MockRemarkRepository();
     when(() => remarks.watchRemarks('CF0003034'))
         .thenAnswer((_) => Stream.value(const Ok([])));
@@ -139,7 +150,17 @@ void main() {
       ..registerFactory(() => OrderDetailsCubit(orders))
       ..registerFactory(() => OrderHistoryCubit(orders))
       ..registerFactory(() => InvoiceHistoryCubit(orders))
-      ..registerFactory(() => RemarksCubit(remarks));
+      ..registerFactory(() => RemarksCubit(remarks))
+      ..registerFactoryParam<ExportCubit, String?, void>(
+        (uid, _) => ExportCubit(
+          orders: orders,
+          exports: exports,
+          files: _MockFileService(),
+          buildWorkbook: (_) => const [],
+          uid: uid,
+        ),
+      )
+      ..registerFactory(() => ExportsCubit(exports, _MockFileService()));
   });
 
   testWidgets('signed out lands on login, sign in opens the dashboard, '
@@ -197,6 +218,18 @@ void main() {
     expect(find.text('CF0003034'), findsOneWidget);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Exports'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'No exports yet. Use the download button on an order list to make '
+        'one.',
+      ),
+      findsOneWidget,
+    );
+
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Log out'));

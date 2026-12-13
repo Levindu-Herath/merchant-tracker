@@ -72,5 +72,12 @@
 		</array>
 		<key>UIStatusBarHidden</key>
 		<false/>
+		<!-- Excel exports are saved to the app's Documents folder: show it in
+		     the Files app (On My iPhone > Merchant Tracker) so exports can be
+		     found and opened later, as on Android. -->
+		<key>UIFileSharingEnabled</key>
+		<true/>
+		<key>LSSupportsOpeningDocumentsInPlace</key>
+		<true/>
 	</dict>
 </plist>

@@ -47,6 +47,9 @@ dependencies:
   firebase_messaging: ^17.1.0
   flutter_local_notifications: ^23.0.4
   excel: ^4.0.6
+  # Already locked through excel; used directly to freeze the header row,
+  # which excel cannot do.
+  archive: ^3.6.1
   path_provider: ^2.1.6
   share_plus: ^13.3.1
   open_filex: ^5.0.0

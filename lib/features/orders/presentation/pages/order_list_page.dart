@@ -15,17 +15,19 @@ import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/main_app_bar.dart';
 import '../../../../core/widgets/shimmer_box.dart';
 import '../bloc/order_list_bloc.dart';
+import '../cubit/export_cubit.dart';
+import '../widgets/export_button.dart';
 import '../widgets/order_row.dart';
 
 /// Merchant Orders 3: the orders for one status (or all), with search,
 /// pull to refresh and infinite scroll.
 class OrderListPage extends StatelessWidget {
-  /// Creates the page. Expects an [OrderListBloc] above it, already
-  /// started.
+  /// Creates the page. Expects an [OrderListBloc], already started, and
+  /// an [ExportCubit] above it.
   const OrderListPage({super.key});
 
-  /// Key of the disabled Excel download button, for tests.
-  static const downloadKey = Key('order_list_download');
+  /// Key of the Excel download button, for tests.
+  static const downloadKey = ExportButton.downloadKey;
 
   /// Key of the search box, for tests.
   static const searchKey = Key('order_list_search');
@@ -85,13 +87,7 @@ class _Header extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          // Wired up in the export branch.
-          const IconButton(
-            key: OrderListPage.downloadKey,
-            tooltip: 'Download as Excel',
-            icon: Icon(Icons.file_download_outlined),
-            onPressed: null,
-          ),
+          const ExportButton(),
         ],
       ),
     );

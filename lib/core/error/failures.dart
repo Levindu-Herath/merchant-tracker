@@ -106,6 +106,18 @@ final class AccountNotSetUpFailure extends Failure {
     : super('Your account is not set up yet. Contact support.');
 }
 
+/// The Excel file could not be built or saved on the phone.
+final class ExportFailure extends Failure {
+  const ExportFailure()
+    : super("Couldn't create the Excel file.", canRetry: true);
+}
+
+/// No app on the phone can open the file.
+final class NoAppToOpenFailure extends Failure {
+  const NoAppToOpenFailure()
+    : super('No app on this phone can open Excel files. Try Share instead.');
+}
+
 /// Anything not covered above.
 final class UnexpectedFailure extends Failure {
   const UnexpectedFailure()
