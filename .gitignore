@@ -56,3 +56,15 @@ tools/seed/node_modules/
 
 # Postman desktop app local view config (machine-specific)
 .postman/
+
+# AI working files: kept on this machine, never pushed
+CLAUDE.md
+.claude/
+docs/architecture.md
+docs/design/
+
+# Secrets
+*-sa.json
+*firebase-adminsdk*.json
+key.properties
+*.jks
