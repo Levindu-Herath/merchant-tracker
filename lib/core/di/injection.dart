@@ -17,11 +17,17 @@ import '../../features/dashboard/data/dashboard_repository_impl.dart';
 import '../../features/dashboard/domain/dashboard_repository.dart';
 import '../../features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import '../../features/dashboard/presentation/cubit/status_stats_cubit.dart';
+import '../../features/orders/data/export_data_source.dart';
+import '../../features/orders/data/export_repository_impl.dart';
 import '../../features/orders/data/order_live_data_source.dart';
 import '../../features/orders/data/order_remote_data_source.dart';
 import '../../features/orders/data/order_repository_impl.dart';
+import '../../features/orders/data/orders_workbook.dart';
+import '../../features/orders/domain/export_repository.dart';
 import '../../features/orders/domain/order_repository.dart';
 import '../../features/orders/presentation/bloc/order_list_bloc.dart';
+import '../../features/orders/presentation/cubit/export_cubit.dart';
+import '../../features/orders/presentation/cubit/exports_cubit.dart';
 import '../../features/orders/presentation/cubit/invoice_history_cubit.dart';
 import '../../features/orders/presentation/cubit/order_details_cubit.dart';
 import '../../features/orders/presentation/cubit/order_history_cubit.dart';
@@ -34,6 +40,7 @@ import '../config/env.dart';
 import '../error/result.dart';
 import '../network/dio_client.dart';
 import '../network/mock_response.dart';
+import '../services/file_service.dart';
 import '../services/notification_service.dart';
 import '../services/remember_me_store.dart';
 
@@ -138,6 +145,28 @@ void configureDependencies() {
     )
     ..registerFactory<InvoiceHistoryCubit>(
       () => InvoiceHistoryCubit(getIt<OrderRepository>()),
+    )
+    // Excel export
+    ..registerLazySingleton<FileService>(DeviceFileService.new)
+    ..registerLazySingleton<ExportDataSource>(
+      () => FirestoreExportDataSource(getIt<FirebaseFirestore>()),
+    )
+    ..registerLazySingleton<ExportRepository>(
+      () => ExportRepositoryImpl(getIt<ExportDataSource>()),
+    )
+    // The signed-in user's uid is the parameter: exports are backed up
+    // under users/{uid}.
+    ..registerFactoryParam<ExportCubit, String?, void>(
+      (uid, _) => ExportCubit(
+        orders: getIt<OrderRepository>(),
+        exports: getIt<ExportRepository>(),
+        files: getIt<FileService>(),
+        buildWorkbook: OrdersWorkbook.build,
+        uid: uid,
+      ),
+    )
+    ..registerFactory<ExportsCubit>(
+      () => ExportsCubit(getIt<ExportRepository>(), getIt<FileService>()),
     )
     // Remarks
     ..registerLazySingleton<RemarkDataSource>(

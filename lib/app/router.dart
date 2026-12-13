@@ -16,10 +16,13 @@ import '../features/dashboard/presentation/pages/dashboard_page.dart';
 import '../features/dashboard/presentation/pages/status_stats_page.dart';
 import '../features/orders/domain/order_status.dart';
 import '../features/orders/presentation/bloc/order_list_bloc.dart';
+import '../features/orders/presentation/cubit/export_cubit.dart';
+import '../features/orders/presentation/cubit/exports_cubit.dart';
 import '../features/orders/presentation/cubit/invoice_history_cubit.dart';
 import '../features/orders/presentation/cubit/order_details_cubit.dart';
 import '../features/orders/presentation/cubit/order_history_cubit.dart';
 import '../features/orders/presentation/cubit/order_summary_cubit.dart';
+import '../features/orders/presentation/pages/exports_page.dart';
 import '../features/orders/presentation/pages/my_orders_page.dart';
 import '../features/orders/presentation/pages/order_activity_page.dart';
 import '../features/orders/presentation/pages/order_details_page.dart';
@@ -148,18 +151,26 @@ GoRouter createRouter(AuthBloc authBloc) {
               final status = OrderStatus.fromCode(
                 state.pathParameters['status'],
               );
-              return BlocProvider(
-                create: (_) => getIt<OrderListBloc>()
-                  ..add(
-                    OrderListStarted(
-                      // 'all' and unknown codes show every order.
-                      status: status == OrderStatus.unknown ? null : status,
-                      merchantId: switch (authBloc.state) {
-                        Authenticated(:final user) => user.merchantId,
-                        _ => null,
-                      },
-                    ),
+              final user = switch (authBloc.state) {
+                Authenticated(:final user) => user,
+                _ => null,
+              };
+              return MultiBlocProvider(
+                providers: [
+                  BlocProvider(
+                    create: (_) => getIt<OrderListBloc>()
+                      ..add(
+                        OrderListStarted(
+                          // 'all' and unknown codes show every order.
+                          status: status == OrderStatus.unknown ? null : status,
+                          merchantId: user?.merchantId,
+                        ),
+                      ),
                   ),
+                  BlocProvider(
+                    create: (_) => getIt<ExportCubit>(param1: user?.uid),
+                  ),
+                ],
                 child: const OrderListPage(),
               );
             },
@@ -244,10 +255,16 @@ GoRouter createRouter(AuthBloc authBloc) {
       ),
       GoRoute(
         path: AppRoutes.exports,
-        builder: (context, state) => PlaceholderPage(
-          title: 'Exports',
-          route: state.uri.toString(),
-          showDrawer: true,
+        builder: (context, state) => BlocProvider(
+          create: (_) {
+            final cubit = getIt<ExportsCubit>();
+            // The redirect only lets signed-in users here.
+            if (authBloc.state case Authenticated(:final user)) {
+              cubit.watch(user.uid);
+            }
+            return cubit;
+          },
+          child: const ExportsPage(),
         ),
       ),
     ],

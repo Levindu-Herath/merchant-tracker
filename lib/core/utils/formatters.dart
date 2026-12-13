@@ -71,6 +71,13 @@ abstract final class Formatters {
   static String colomboDateTime(DateTime instant) =>
       _dateTime.format(instant.toUtc().add(_colomboOffset));
 
+  static final DateFormat _stamp = DateFormat('yyyyMMdd_HHmm', 'en_US');
+
+  /// A UTC instant as a Colombo-time stamp for file names:
+  /// 2026-12-13T13:15:00Z becomes "20261213_1845".
+  static String colomboFileStamp(DateTime instant) =>
+      _stamp.format(instant.toUtc().add(_colomboOffset));
+
   /// A weight in kilograms, as in the Figma: 1.0 becomes "1kg", 0.75
   /// becomes "0.75kg". At most two decimals, trailing zeros dropped.
   static String weight(double kg) {
