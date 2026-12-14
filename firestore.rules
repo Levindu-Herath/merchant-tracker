@@ -20,8 +20,19 @@ service cloud.firestore {
       }
       match /exports/{id} {
         allow read: if isOwner(uid);
+        // Exactly the fields ExportDataSource writes. statusFilter is a
+        // status code, or 'all' for every order; the app never writes null.
         allow create: if isOwner(uid)
+          && request.resource.data.keys().hasAll(['fileName', 'statusFilter', 'orderCount', 'sizeBytes', 'dataBase64', 'createdAt'])
           && request.resource.data.keys().hasOnly(['fileName', 'statusFilter', 'orderCount', 'sizeBytes', 'dataBase64', 'createdAt'])
+          && request.resource.data.fileName is string
+          && request.resource.data.fileName.size() >= 1
+          && request.resource.data.fileName.size() <= 120
+          && request.resource.data.statusFilter is string
+          && request.resource.data.orderCount is int
+          && request.resource.data.orderCount >= 0
+          && request.resource.data.sizeBytes is int
+          && request.resource.data.sizeBytes > 0
           && request.resource.data.dataBase64 is string
           && request.resource.data.dataBase64.size() < 950000
           && request.resource.data.createdAt == request.time;
@@ -35,11 +46,19 @@ service cloud.firestore {
       match /events/{id} { allow read: if ownsOrder(orderId); allow write: if false; }
       match /remarks/{id} {
         allow read: if ownsOrder(orderId);
+        // Exactly the fields RemarkDataSource writes. The author's name must
+        // be their own profile name, so a remark cannot claim someone else.
         allow create: if ownsOrder(orderId)
+          && request.resource.data.keys().hasAll(['text', 'tags', 'authorUid', 'authorName', 'createdAt', 'readBy'])
           && request.resource.data.keys().hasOnly(['text', 'tags', 'authorUid', 'authorName', 'createdAt', 'readBy'])
-          && request.resource.data.authorUid == request.auth.uid
           && request.resource.data.text is string
           && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
+          && request.resource.data.tags is list
+          && request.resource.data.tags.size() <= 6
+          && request.resource.data.authorUid == request.auth.uid
+          && request.resource.data.authorName == get(/databases/$(db)/documents/users/$(request.auth.uid)).data.name
+          && request.resource.data.readBy is list
+          && request.resource.data.readBy.size() == 0
           && request.resource.data.createdAt == request.time;
         allow update, delete: if false;
       }
