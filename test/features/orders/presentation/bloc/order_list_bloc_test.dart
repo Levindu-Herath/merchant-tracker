@@ -4,6 +4,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:merchant_tracker/core/error/failures.dart';
 import 'package:merchant_tracker/core/error/result.dart';
+import 'package:merchant_tracker/features/orders/domain/order.dart';
 import 'package:merchant_tracker/features/orders/domain/order_page.dart';
 import 'package:merchant_tracker/features/orders/domain/order_repository.dart';
 import 'package:merchant_tracker/features/orders/domain/order_status.dart';
@@ -24,6 +25,33 @@ OrderSummary order(String id, OrderStatus status, {String name = 'Nimal'}) =>
       codCents: 150000,
       createdAt: DateTime.utc(2026, 12, 1),
     );
+
+/// Full details of [id], as GET /v1/orders/{id} returns them.
+Order detail(String id, OrderStatus status, {required DateTime createdAt}) =>
+    Order(
+      id: id,
+      status: status,
+      codCents: 99000,
+      deliveryChargeCents: 35000,
+      weightKg: 1.5,
+      createdAt: createdAt,
+      merchant: const OrderMerchant(
+        name: 'Demo Store',
+        code: 'MC-0002',
+        pickupAddress: '1 Main St',
+        originCity: 'Colombo',
+        originWarehouse: 'Colombo',
+      ),
+      customer: const OrderCustomer(
+        name: 'Ruwan Jayasuriya',
+        city: 'Kandy',
+        phone: '0771234567',
+        destinationCity: 'Kandy',
+        destinationWarehouse: 'Kandy',
+      ),
+    );
+
+Future<void> tick() => Future<void>.delayed(Duration.zero);
 
 OrderPage page(
   List<OrderSummary> items, {
@@ -273,7 +301,7 @@ void main() {
     tearDown(() => unawaited(statuses.close()));
 
     blocTest<OrderListBloc, OrderListState>(
-      'changes the chip in place and keeps a row that left the filter',
+      'a later update changes the chip in place and keeps a row that left',
       build: build,
       act: (bloc) async {
         bloc.add(
@@ -282,14 +310,22 @@ void main() {
             merchantId: merchantId,
           ),
         );
-        await Future<void>.delayed(Duration.zero);
+        await tick();
+        // The first snapshot after the load: nothing moved.
+        statuses.add(
+          const Ok({
+            'CF0001': OrderStatus.confirmed,
+            'CF0002': OrderStatus.confirmed,
+          }),
+        );
+        await tick();
         statuses.add(
           const Ok({
             'CF0001': OrderStatus.confirmed,
             'CF0002': OrderStatus.pickupRiderAssigned,
           }),
         );
-        await Future<void>.delayed(Duration.zero);
+        await tick();
         // Same statuses again: no new state.
         statuses.add(
           const Ok({
@@ -310,7 +346,7 @@ void main() {
     );
 
     blocTest<OrderListBloc, OrderListState>(
-      'applies known live statuses to rows from later pages',
+      'drops rows from later pages whose live status left the filter',
       setUp: () => stubPage(
         Ok(page([cf3], page: 2)),
         status: OrderStatus.confirmed,
@@ -324,15 +360,13 @@ void main() {
             merchantId: merchantId,
           ),
         );
-        await Future<void>.delayed(Duration.zero);
+        await tick();
         statuses.add(const Ok({'CF0003': OrderStatus.cancelled}));
-        await Future<void>.delayed(Duration.zero);
+        await tick();
         bloc.add(const OrderListNextPageRequested());
       },
-      verify: (bloc) => expect(
-        (bloc.state as OrderListLoaded).items.last.status,
-        OrderStatus.cancelled,
-      ),
+      verify: (bloc) =>
+          expect((bloc.state as OrderListLoaded).items, [cf1, cf2]),
     );
 
     blocTest<OrderListBloc, OrderListState>(
@@ -357,6 +391,394 @@ void main() {
           hasMore: true,
         ),
       ],
+    );
+  });
+
+  group('reconcile with live statuses', () {
+    late StreamController<_Statuses> statuses;
+
+    // Orders the mock's confirmed list does not return.
+    final cf9 = detail(
+      'CF0009',
+      OrderStatus.inTransit,
+      createdAt: DateTime.utc(2026, 12, 9),
+    );
+    final cf8 = detail(
+      'CF0008',
+      OrderStatus.draft,
+      createdAt: DateTime.utc(2026, 12, 8),
+    );
+    final row9 = cf9.toSummary().withStatus(OrderStatus.confirmed);
+    final row8 = cf8.toSummary().withStatus(OrderStatus.confirmed);
+
+    setUp(() {
+      statuses = StreamController<_Statuses>();
+      when(() => repo.watchStatuses(merchantId))
+          .thenAnswer((_) => statuses.stream);
+      when(() => repo.getOrder('CF0009')).thenAnswer((_) async => Ok(cf9));
+      when(() => repo.getOrder('CF0008')).thenAnswer((_) async => Ok(cf8));
+    });
+
+    tearDown(() => unawaited(statuses.close()));
+
+    void start(
+      OrderListBloc bloc, {
+      OrderStatus? status = OrderStatus.confirmed,
+    }) => bloc.add(OrderListStarted(status: status, merchantId: merchantId));
+
+    /// Holds page 1 until the returned completer completes.
+    Completer<Result<OrderPage>> holdFirstPage() {
+      final completer = Completer<Result<OrderPage>>();
+      when(
+        () => repo.getOrders(status: OrderStatus.confirmed, page: 1, limit: 20),
+      ).thenAnswer((_) => completer.future);
+      return completer;
+    }
+
+    blocTest<OrderListBloc, OrderListState>(
+      'an order moved into the filter is fetched by ID and added at the top',
+      setUp: () =>
+          stubPage(Ok(page([cf1, cf2])), status: OrderStatus.confirmed),
+      build: build,
+      act: (bloc) async {
+        start(bloc);
+        await tick();
+        statuses.add(
+          const Ok({
+            'CF0001': OrderStatus.confirmed,
+            'CF0002': OrderStatus.confirmed,
+            'CF0009': OrderStatus.confirmed,
+          }),
+        );
+        await tick();
+      },
+      skip: 2,
+      expect: () => [
+        OrderListLoaded(
+          filter: OrderStatus.confirmed,
+          items: [row9, cf1, cf2],
+          page: 1,
+          hasMore: false,
+        ),
+      ],
+      verify: (_) {
+        verify(() => repo.getOrder('CF0009')).called(1);
+        expect(row9.customerName, 'Ruwan Jayasuriya');
+        expect(row9.destinationCity, 'Kandy');
+      },
+    );
+
+    blocTest<OrderListBloc, OrderListState>(
+      'on load, a row whose live status moved out of the filter is removed',
+      build: build,
+      act: (bloc) async {
+        final firstPage = holdFirstPage();
+        start(bloc);
+        await tick();
+        // The live statuses arrive before the REST page.
+        statuses.add(
+          const Ok({
+            'CF0001': OrderStatus.confirmed,
+            'CF0002': OrderStatus.delivered,
+          }),
+        );
+        await tick();
+        firstPage.complete(Ok(page([cf1, cf2])));
+      },
+      expect: () => [
+        const OrderListLoading(filter: OrderStatus.confirmed),
+        OrderListLoaded(
+          filter: OrderStatus.confirmed,
+          items: [cf1],
+          page: 1,
+          hasMore: false,
+        ),
+      ],
+    );
+
+    blocTest<OrderListBloc, OrderListState>(
+      'the first snapshot after the REST page reconciles fully',
+      setUp: () =>
+          stubPage(Ok(page([cf1, cf2])), status: OrderStatus.confirmed),
+      build: build,
+      act: (bloc) async {
+        start(bloc);
+        await tick();
+        statuses.add(
+          const Ok({
+            'CF0001': OrderStatus.confirmed,
+            'CF0002': OrderStatus.delivered,
+            'CF0009': OrderStatus.confirmed,
+          }),
+        );
+        await tick();
+      },
+      expect: () => [
+        const OrderListLoading(filter: OrderStatus.confirmed),
+        OrderListLoaded(
+          filter: OrderStatus.confirmed,
+          items: [cf1, cf2],
+          page: 1,
+          hasMore: false,
+        ),
+        OrderListLoaded(
+          filter: OrderStatus.confirmed,
+          items: [cf1],
+          page: 1,
+          hasMore: false,
+        ),
+        OrderListLoaded(
+          filter: OrderStatus.confirmed,
+          items: [row9, cf1],
+          page: 1,
+          hasMore: false,
+        ),
+      ],
+    );
+
+    blocTest<OrderListBloc, OrderListState>(
+      'a later update keeps visible rows but adds new matches at the top',
+      setUp: () =>
+          stubPage(Ok(page([cf1, cf2])), status: OrderStatus.confirmed),
+      build: build,
+      act: (bloc) async {
+        start(bloc);
+        await tick();
+        statuses.add(
+          const Ok({
+            'CF0001': OrderStatus.confirmed,
+            'CF0002': OrderStatus.confirmed,
+          }),
+        );
+        await tick();
+        statuses.add(
+          const Ok({
+            'CF0001': OrderStatus.confirmed,
+            'CF0002': OrderStatus.pickupRiderAssigned,
+            'CF0009': OrderStatus.confirmed,
+          }),
+        );
+        await tick();
+      },
+      skip: 2,
+      expect: () => [
+        OrderListLoaded(
+          filter: OrderStatus.confirmed,
+          items: [cf1, cf2.withStatus(OrderStatus.pickupRiderAssigned)],
+          page: 1,
+          hasMore: false,
+        ),
+        OrderListLoaded(
+          filter: OrderStatus.confirmed,
+          items: [row9, cf1, cf2.withStatus(OrderStatus.pickupRiderAssigned)],
+          page: 1,
+          hasMore: false,
+        ),
+      ],
+    );
+
+    blocTest<OrderListBloc, OrderListState>(
+      'mock page empty but a live match exists: Loaded, not Empty',
+      build: build,
+      act: (bloc) async {
+        final firstPage = holdFirstPage();
+        start(bloc);
+        await tick();
+        statuses.add(const Ok({'CF0009': OrderStatus.confirmed}));
+        await tick();
+        firstPage.complete(Ok(page([])));
+      },
+      expect: () => [
+        const OrderListLoading(filter: OrderStatus.confirmed),
+        OrderListLoaded(
+          filter: OrderStatus.confirmed,
+          items: [row9],
+          page: 1,
+          hasMore: false,
+        ),
+      ],
+    );
+
+    blocTest<OrderListBloc, OrderListState>(
+      'Empty turns into Loaded when a live match arrives after the page',
+      setUp: () => stubPage(Ok(page([])), status: OrderStatus.confirmed),
+      build: build,
+      act: (bloc) async {
+        start(bloc);
+        await tick();
+        statuses.add(const Ok({'CF0009': OrderStatus.confirmed}));
+        await tick();
+      },
+      expect: () => [
+        const OrderListLoading(filter: OrderStatus.confirmed),
+        const OrderListEmpty(filter: OrderStatus.confirmed),
+        OrderListLoaded(
+          filter: OrderStatus.confirmed,
+          items: [row9],
+          page: 1,
+          hasMore: false,
+        ),
+      ],
+    );
+
+    blocTest<OrderListBloc, OrderListState>(
+      'a failed fetch skips that order and still shows the others',
+      setUp: () {
+        stubPage(Ok(page([cf1])), status: OrderStatus.confirmed);
+        when(() => repo.getOrder('CF0008'))
+            .thenAnswer((_) async => const Err(NotFoundFailure()));
+      },
+      build: build,
+      act: (bloc) async {
+        start(bloc);
+        await tick();
+        statuses.add(
+          const Ok({
+            'CF0001': OrderStatus.confirmed,
+            'CF0008': OrderStatus.confirmed,
+            'CF0009': OrderStatus.confirmed,
+          }),
+        );
+        await tick();
+      },
+      skip: 2,
+      expect: () => [
+        OrderListLoaded(
+          filter: OrderStatus.confirmed,
+          items: [row9, cf1],
+          page: 1,
+          hasMore: false,
+        ),
+      ],
+      verify: (_) {
+        verify(() => repo.getOrder('CF0008')).called(1);
+        verify(() => repo.getOrder('CF0009')).called(1);
+      },
+    );
+
+    blocTest<OrderListBloc, OrderListState>(
+      'several additions are fetched together, newest first',
+      setUp: () => stubPage(Ok(page([cf1])), status: OrderStatus.confirmed),
+      build: build,
+      act: (bloc) async {
+        start(bloc);
+        await tick();
+        statuses.add(
+          const Ok({
+            'CF0008': OrderStatus.confirmed,
+            'CF0009': OrderStatus.confirmed,
+          }),
+        );
+        await tick();
+      },
+      skip: 2,
+      expect: () => [
+        OrderListLoaded(
+          filter: OrderStatus.confirmed,
+          items: [row9, row8, cf1],
+          page: 1,
+          hasMore: false,
+        ),
+      ],
+    );
+
+    blocTest<OrderListBloc, OrderListState>(
+      'more pages remain: no additions until the last page has loaded',
+      setUp: () {
+        stubPage(Ok(page([cf1], hasMore: true)), status: OrderStatus.confirmed);
+        stubPage(
+          Ok(page([cf2], page: 2)),
+          status: OrderStatus.confirmed,
+          page: 2,
+        );
+      },
+      build: build,
+      act: (bloc) async {
+        start(bloc);
+        await tick();
+        // CF0002 is on page 2: once that loads it must not be added twice.
+        statuses.add(
+          const Ok({
+            'CF0001': OrderStatus.confirmed,
+            'CF0002': OrderStatus.confirmed,
+            'CF0009': OrderStatus.confirmed,
+          }),
+        );
+        await tick();
+        verifyNever(() => repo.getOrder(any()));
+        bloc.add(const OrderListNextPageRequested());
+        await tick();
+      },
+      skip: 2,
+      expect: () => [
+        OrderListLoaded(
+          filter: OrderStatus.confirmed,
+          items: [cf1],
+          page: 1,
+          hasMore: true,
+          loadingMore: true,
+        ),
+        OrderListLoaded(
+          filter: OrderStatus.confirmed,
+          items: [cf1, cf2],
+          page: 2,
+          hasMore: false,
+        ),
+        OrderListLoaded(
+          filter: OrderStatus.confirmed,
+          items: [row9, cf1, cf2],
+          page: 2,
+          hasMore: false,
+        ),
+      ],
+      verify: (_) {
+        verify(() => repo.getOrder('CF0009')).called(1);
+        verifyNever(() => repo.getOrder('CF0002'));
+      },
+    );
+
+    blocTest<OrderListBloc, OrderListState>(
+      'All orders: no reconcile',
+      setUp: () => stubPage(Ok(page([cf1, cf2]))),
+      build: build,
+      act: (bloc) async {
+        start(bloc, status: null);
+        await tick();
+        statuses.add(
+          const Ok({
+            'CF0001': OrderStatus.confirmed,
+            'CF0002': OrderStatus.delivered,
+            'CF0009': OrderStatus.confirmed,
+          }),
+        );
+        await tick();
+      },
+      skip: 2,
+      expect: () => [
+        OrderListLoaded(
+          items: [cf1, cf2.withStatus(OrderStatus.delivered)],
+          page: 1,
+          hasMore: false,
+        ),
+      ],
+      verify: (_) => verifyNever(() => repo.getOrder(any())),
+    );
+
+    blocTest<OrderListBloc, OrderListState>(
+      'added rows take part in search',
+      setUp: () =>
+          stubPage(Ok(page([cf1, cf2])), status: OrderStatus.confirmed),
+      build: build,
+      act: (bloc) async {
+        start(bloc);
+        await tick();
+        statuses.add(const Ok({'CF0009': OrderStatus.confirmed}));
+        await tick();
+        bloc.add(const OrderSearchChanged('ruwan'));
+        await Future<void>.delayed(const Duration(milliseconds: 350));
+      },
+      verify: (bloc) =>
+          expect((bloc.state as OrderListLoaded).visibleItems, [row9]),
     );
   });
 }
