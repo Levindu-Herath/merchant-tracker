@@ -32,7 +32,8 @@ import '../features/orders/presentation/pages/order_list_page.dart';
 import '../features/orders/presentation/widgets/order_sheet.dart';
 import '../features/remarks/domain/remark.dart';
 import '../features/remarks/presentation/cubit/remarks_cubit.dart';
-import 'placeholder_page.dart';
+import '../features/tracking/presentation/cubit/tracking_cubit.dart';
+import '../features/tracking/presentation/pages/tracking_page.dart';
 
 /// Every route path in the app.
 abstract final class AppRoutes {
@@ -238,10 +239,20 @@ GoRouter createRouter(AuthBloc authBloc) {
               ),
               GoRoute(
                 path: 'track',
-                builder: (context, state) => PlaceholderPage(
-                  title: 'Track ${state.pathParameters['id']}',
-                  route: state.uri.toString(),
-                ),
+                builder: (context, state) {
+                  final id = state.pathParameters['id']!;
+                  return BlocProvider(
+                    create: (_) => getIt<TrackingCubit>()
+                      ..load(
+                        id,
+                        merchantId: switch (authBloc.state) {
+                          Authenticated(:final user) => user.merchantId,
+                          _ => null,
+                        },
+                      ),
+                    child: TrackingPage(orderId: id),
+                  );
+                },
               ),
             ],
           ),
