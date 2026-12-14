@@ -1,5 +1,5 @@
 {
   "APP_ENV": "dev",
-  "MOCK_BASE_URL": "https://<id>.mock.pstmn.io",
+  "MOCK_BASE_URL": "https://0997237e-e9e7-4d3f-8b06-0f813d6469be.mock.pstmn.io",
   "STATUS_API_URL": ""
 }
