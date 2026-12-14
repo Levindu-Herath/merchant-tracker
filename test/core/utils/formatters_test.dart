@@ -97,4 +97,35 @@ void main() {
     expect(Formatters.weight(10), '10kg');
     expect(Formatters.weight(2.504), '2.5kg');
   });
+
+  group('colomboArrival', () {
+    final now = DateTime.utc(2026, 12, 14, 3); // 08:30 in Colombo.
+
+    test('today shows the time only, lower case', () {
+      // 11:00 UTC is 4:30 pm in Colombo.
+      expect(
+        Formatters.colomboArrival(DateTime.utc(2026, 12, 14, 11), now: now),
+        '4:30 pm',
+      );
+      expect(
+        Formatters.colomboArrival(DateTime.utc(2026, 12, 14, 3, 35), now: now),
+        '9:05 am',
+      );
+    });
+
+    test('another day adds the date', () {
+      expect(
+        Formatters.colomboArrival(DateTime.utc(2026, 12, 15, 11), now: now),
+        '15 Dec, 4:30 pm',
+      );
+    });
+
+    test('the day is Colombo\'s, not UTC\'s', () {
+      // 19:00 UTC on the 13th is 00:30 on the 14th in Colombo.
+      expect(
+        Formatters.colomboArrival(DateTime.utc(2026, 12, 13, 19), now: now),
+        '12:30 am',
+      );
+    });
+  });
 }

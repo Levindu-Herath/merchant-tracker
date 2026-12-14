@@ -180,6 +180,33 @@ abstract final class AppSizes {
 
   /// Space between remark rows.
   static const double remarkRowGap = 6;
+
+  /// Tracking map pins: store, hubs, customer.
+  static const double mapPin = 36;
+
+  /// Tracking map rider marker.
+  static const double riderMarker = 40;
+
+  /// Tracking route line width.
+  static const double routeWidth = 5;
+
+  /// Dash and gap of the route still to travel.
+  static const routeDash = <double>[10, 8];
+
+  /// Tracking sheet heights, as fractions of the screen.
+  static const double trackingSheetMin = 0.18;
+
+  /// Tracking sheet height when the screen opens.
+  static const double trackingSheetInitial = 0.34;
+
+  /// Tracking sheet fully dragged up.
+  static const double trackingSheetMax = 0.85;
+
+  /// Room around the route when the camera fits it.
+  static const double mapFitPadding = 48;
+
+  /// The grab handle on bottom sheets.
+  static const Size sheetHandle = Size(40, 4);
 }
 
 /// Shadows from the Figma frames.
