@@ -6,7 +6,7 @@ checks the move is allowed, writes the change, an event and the merchant's
 notifications in one Firestore transaction, then sends a push.
 
 It is its own Vercel project, separate from the Flutter app: TypeScript,
-ES modules, Node 22.12 or newer (firebase-admin 14 and Vitest 5 need 22).
+ES modules, Node 22.x (`engines` in package.json; firebase-admin 14 and Vitest 5 need 22).
 
 ## Files
 

@@ -4,7 +4,7 @@
   "description": "Vercel function that changes an order's status and notifies the merchant.",
   "type": "module",
   "engines": {
-    "node": ">=22.12"
+    "node": "22.x"
   },
   "scripts": {
     "test": "vitest run",
@@ -18,5 +18,10 @@
     "@vercel/node": "^40.0.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "jwks-rsa": {
+      "jose": "^5.10.0"
+    }
   }
 }
