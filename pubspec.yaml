@@ -60,6 +60,7 @@ dependencies:
   flutter_svg: ^2.6.0
   shared_preferences: ^2.5.6
   flutter_secure_storage: ^11.2.0
+  app_settings: ^9.1.0
 
 dev_dependencies:
   flutter_test:

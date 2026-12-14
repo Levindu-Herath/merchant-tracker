@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../app/router.dart';
 import '../../app/theme/colors.dart';
 import '../../app/theme/text_styles.dart';
+import '../../features/notifications/presentation/widgets/unread_bell.dart';
 
 /// The white top bar from the Dashboard frames: hamburger on the left, an
-/// optional centred [title], and the bell that opens Notifications.
+/// optional centred [title], and the bell that opens Notifications with a
+/// live unread count.
 ///
 /// The page's Scaffold must have a drawer for the hamburger to work.
 class MainAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -47,14 +47,7 @@ class MainAppBar extends StatelessWidget implements PreferredSizeWidget {
         ),
       ),
       title: title == null ? null : Text(title!, style: titleStyle),
-      actions: [
-        IconButton(
-          icon: const Icon(Icons.notifications_none),
-          tooltip: 'Notifications',
-          onPressed: () => context.push(AppRoutes.notifications),
-        ),
-        const SizedBox(width: 4),
-      ],
+      actions: [const UnreadBell(), const SizedBox(width: 4)],
     );
   }
 }

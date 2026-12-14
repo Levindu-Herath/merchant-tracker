@@ -14,6 +14,8 @@ import '../features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import '../features/dashboard/presentation/cubit/status_stats_cubit.dart';
 import '../features/dashboard/presentation/pages/dashboard_page.dart';
 import '../features/dashboard/presentation/pages/status_stats_page.dart';
+import '../features/notifications/presentation/cubit/notifications_cubit.dart';
+import '../features/notifications/presentation/pages/notifications_page.dart';
 import '../features/orders/domain/order_status.dart';
 import '../features/orders/presentation/bloc/order_list_bloc.dart';
 import '../features/orders/presentation/cubit/export_cubit.dart';
@@ -247,10 +249,16 @@ GoRouter createRouter(AuthBloc authBloc) {
       ),
       GoRoute(
         path: AppRoutes.notifications,
-        builder: (context, state) => PlaceholderPage(
-          title: 'Notifications',
-          route: state.uri.toString(),
-          showDrawer: true,
+        builder: (context, state) => BlocProvider(
+          create: (_) {
+            final cubit = getIt<NotificationsCubit>();
+            // The redirect only lets signed-in users here.
+            if (authBloc.state case Authenticated(:final user)) {
+              cubit.watch(user.uid);
+            }
+            return cubit;
+          },
+          child: const NotificationsPage(),
         ),
       ),
       GoRoute(
