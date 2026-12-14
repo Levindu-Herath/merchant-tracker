@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_theme.dart';
-import '../../../../core/error/failures.dart';
 import '../../../../core/widgets/app_error_view.dart';
 import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/timeline_skeleton.dart';
@@ -49,11 +48,8 @@ class RemarksTab extends StatelessWidget {
                 message: 'No remarks yet. Add the first one.',
                 icon: Icons.chat_bubble_outline,
               ),
-              RemarksFailure(:final failure) => AppErrorView(
-                message: failure.message,
-                icon: failure is NoConnectionFailure
-                    ? Icons.wifi_off
-                    : Icons.error_outline,
+              RemarksFailure(:final failure) => AppErrorView.failure(
+                failure,
                 onRetry: cubit.retry,
               ),
             },

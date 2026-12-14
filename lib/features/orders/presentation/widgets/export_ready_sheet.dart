@@ -5,6 +5,7 @@ import '../../../../app/theme/app_theme.dart';
 import '../../../../app/theme/colors.dart';
 import '../../../../app/theme/text_styles.dart';
 import '../../../../core/error/failures.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../domain/export_record.dart';
 import '../cubit/export_cubit.dart';
 
@@ -84,7 +85,7 @@ class _ExportReadySheetState extends State<ExportReadySheet> {
           const SizedBox(height: AppSpacing.md),
           Text(file.fileName, style: AppTextStyles.row),
           Text(
-            file.orderCount == 1 ? '1 order' : '${file.orderCount} orders',
+            Formatters.orderCount(file.orderCount),
             style: AppTextStyles.caption,
           ),
           const SizedBox(height: AppSpacing.xs),

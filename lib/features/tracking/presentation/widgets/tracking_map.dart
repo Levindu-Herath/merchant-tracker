@@ -306,11 +306,7 @@ class _SimulatedBadge extends StatelessWidget {
         horizontal: AppSpacing.md,
         vertical: AppSpacing.xs,
       ),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadii.chip),
-        boxShadow: AppShadows.card,
-      ),
+      decoration: AppDecorations.card(radius: AppRadii.chip),
       child: const Row(
         mainAxisSize: MainAxisSize.min,
         children: [

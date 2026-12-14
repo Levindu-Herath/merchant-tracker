@@ -7,7 +7,6 @@ import '../../../../app/router.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../app/theme/colors.dart';
 import '../../../../app/theme/text_styles.dart';
-import '../../../../core/error/failures.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_drawer.dart';
 import '../../../../core/widgets/app_error_view.dart';
@@ -18,7 +17,7 @@ import '../../domain/order_counts.dart';
 import '../../domain/order_status.dart';
 import '../cubit/order_summary_cubit.dart';
 import '../widgets/order_count_tile.dart';
-import '../widgets/order_status_style.dart';
+import '../../../../core/widgets/order_status_style.dart';
 
 /// One tile of the grid: which status it counts (null for All Orders) and
 /// its icon from the Figma frame.
@@ -87,11 +86,8 @@ class MyOrdersPage extends StatelessWidget {
           OrderSummaryEmpty() => const EmptyView(
             message: 'No orders yet. New orders will show here.',
           ),
-          OrderSummaryFailure(:final failure) => AppErrorView(
-            message: failure.message,
-            icon: failure is NoConnectionFailure
-                ? Icons.wifi_off
-                : Icons.error_outline,
+          OrderSummaryFailure(:final failure) => AppErrorView.failure(
+            failure,
             onRetry: cubit.retry,
           ),
         },
@@ -132,7 +128,7 @@ class _Grid extends StatelessWidget {
                               : counts.of(spec.status!),
                         ),
                         hero: index < 2,
-                        icon: _icon(spec, hero: index < 2),
+                        icon: _TileIcon(spec, hero: index < 2),
                         onTap: () => context.push(
                           AppRoutes.ordersByStatus(spec.status?.code ?? 'all'),
                         ),
@@ -143,8 +139,17 @@ class _Grid extends StatelessWidget {
       ),
     );
   }
+}
 
-  static Widget _icon(_TileSpec spec, {required bool hero}) {
+/// The tile's Figma image, or its status circle when it has none.
+class _TileIcon extends StatelessWidget {
+  const _TileIcon(this.spec, {required this.hero});
+
+  final _TileSpec spec;
+  final bool hero;
+
+  @override
+  Widget build(BuildContext context) {
     final size = hero ? AppSizes.orderTileHeroIcon : AppSizes.orderTileIcon;
     final image = spec.image;
     if (image != null) {
@@ -165,27 +170,21 @@ class _TileSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadii.card),
-        boxShadow: AppShadows.card,
-      ),
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: const AppShimmer(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            ShimmerBox(
-              width: AppSizes.orderTileIcon,
-              height: AppSizes.orderTileIcon,
-            ),
-            SizedBox(height: AppSpacing.sm),
-            ShimmerBox(width: 64, height: 18),
-            SizedBox(height: AppSpacing.sm),
-            ShimmerBox(width: 88, height: 14),
-          ],
-        ),
+    return const SkeletonCard(
+      radius: AppRadii.card,
+      padding: EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          ShimmerBox(
+            width: AppSizes.orderTileIcon,
+            height: AppSizes.orderTileIcon,
+          ),
+          SizedBox(height: AppSpacing.sm),
+          ShimmerBox(width: 64, height: 18),
+          SizedBox(height: AppSpacing.sm),
+          ShimmerBox(width: 88, height: 14),
+        ],
       ),
     );
   }

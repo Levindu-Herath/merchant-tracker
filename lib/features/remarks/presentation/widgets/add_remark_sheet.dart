@@ -98,7 +98,14 @@ class _AddRemarkSheetState extends State<AddRemarkSheet> {
                 listenWhen: (a, b) => a.submission != b.submission,
                 listener: _onSubmission,
                 buildWhen: (a, b) => a.submission != b.submission,
-                builder: (context, state) => _form(state.submission),
+                builder: (context, state) => _RemarkForm(
+                  submission: state.submission,
+                  text: _text,
+                  tags: _tags,
+                  onToggleTag: (tag, on) =>
+                      setState(() => on ? _tags.add(tag) : _tags.remove(tag)),
+                  onSave: _save,
+                ),
               ),
             ),
           ),
@@ -106,8 +113,27 @@ class _AddRemarkSheetState extends State<AddRemarkSheet> {
       ),
     );
   }
+}
 
-  Widget _form(RemarkSubmission submission) {
+/// The sheet's text field, tags and Save button for [submission].
+class _RemarkForm extends StatelessWidget {
+  const _RemarkForm({
+    required this.submission,
+    required this.text,
+    required this.tags,
+    required this.onToggleTag,
+    required this.onSave,
+  });
+
+  final RemarkSubmission submission;
+  final TextEditingController text;
+  final Set<RemarkTag> tags;
+  final void Function(RemarkTag tag, bool on) onToggleTag;
+  final VoidCallback onSave;
+
+  @override
+  Widget build(BuildContext context) {
+    final submission = this.submission;
     final saving = submission is RemarkSaving;
     return Material(
       color: AppColors.surface,
@@ -129,7 +155,7 @@ class _AddRemarkSheetState extends State<AddRemarkSheet> {
             const SizedBox(height: AppSpacing.lg),
             TextField(
               key: AddRemarkSheet.textKey,
-              controller: _text,
+              controller: text,
               enabled: !saving,
               autofocus: true,
               minLines: 3,
@@ -158,12 +184,8 @@ class _AddRemarkSheetState extends State<AddRemarkSheet> {
                 for (final tag in RemarkTag.values)
                   FilterChip(
                     label: Text(tag.label),
-                    selected: _tags.contains(tag),
-                    onSelected: saving
-                        ? null
-                        : (on) => setState(
-                            () => on ? _tags.add(tag) : _tags.remove(tag),
-                          ),
+                    selected: tags.contains(tag),
+                    onSelected: saving ? null : (on) => onToggleTag(tag, on),
                   ),
               ],
             ),
@@ -173,7 +195,7 @@ class _AddRemarkSheetState extends State<AddRemarkSheet> {
               child: FilledButton(
                 key: AddRemarkSheet.saveKey,
                 // Ignores taps while saving.
-                onPressed: saving ? null : _save,
+                onPressed: saving ? null : onSave,
                 child: saving
                     ? const SizedBox.square(
                         dimension: AppSizes.buttonSpinner,

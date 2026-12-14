@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../app/theme/app_theme.dart';
 import '../../app/theme/colors.dart';
 import '../../app/theme/text_styles.dart';
 import '../../features/notifications/presentation/widgets/unread_bell.dart';
@@ -47,7 +48,10 @@ class MainAppBar extends StatelessWidget implements PreferredSizeWidget {
         ),
       ),
       title: title == null ? null : Text(title!, style: titleStyle),
-      actions: [const UnreadBell(), const SizedBox(width: 4)],
+      actions: [
+        const UnreadBell(),
+        const SizedBox(width: AppSizes.appBarEndGap),
+      ],
     );
   }
 }

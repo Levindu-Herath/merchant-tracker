@@ -79,7 +79,7 @@ class OrderSheet extends StatelessWidget {
                           tooltip: 'Close',
                           icon: const Icon(
                             Icons.close,
-                            size: 20,
+                            size: AppSizes.inlineIcon,
                             color: AppColors.textSecondary,
                           ),
                           onPressed: () => close(context),

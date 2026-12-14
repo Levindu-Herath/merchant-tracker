@@ -4,6 +4,7 @@ import 'package:merchant_tracker/app/app.dart';
 import 'package:merchant_tracker/core/di/injection.dart';
 import 'package:merchant_tracker/core/error/failures.dart';
 import 'package:merchant_tracker/core/error/result.dart';
+import 'package:merchant_tracker/core/network/mock_response.dart';
 import 'package:merchant_tracker/core/services/deep_links.dart';
 import 'package:merchant_tracker/core/services/file_service.dart';
 import 'package:merchant_tracker/features/auth/presentation/bloc/auth_bloc.dart';
@@ -96,6 +97,9 @@ void main() {
       () => AuthBloc(repository: repo, rememberMe: rememberMe, push: push),
     );
     getIt
+      // A real ValueNotifier, as in the app: providing it must not trip
+      // Provider's Listenable check.
+      ..registerLazySingleton(MockResponseSettings.new)
       ..registerLazySingleton(DeepLinks.new)
       ..registerFactory(() => UnreadCountCubit(inbox))
       ..registerFactory(() => PushSetupCubit(push, primer))
@@ -247,6 +251,11 @@ void main() {
 
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
+    // Debug builds show the simulate switch from the provided settings.
+    expect(
+      find.byKey(const ValueKey('drawer_simulate_response')),
+      findsOneWidget,
+    );
     await tester.tap(find.text('My Orders'));
     await tester.pumpAndSettle();
     expect(find.text('My Orders'), findsWidgets);

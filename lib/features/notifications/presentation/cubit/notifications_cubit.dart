@@ -31,6 +31,8 @@ class NotificationsCubit extends Cubit<NotificationsState> {
   Future<void> watch(String uid) async {
     _uid = uid;
     await _subscription?.cancel();
+    // Closed while cancelling: emitting or listening now would fail or leak.
+    if (isClosed) return;
     emit(const NotificationsLoading());
     unawaited(refreshPermission());
     _subscription = _repository.watchInbox(uid).listen((result) {

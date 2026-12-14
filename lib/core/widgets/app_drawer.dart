@@ -8,10 +8,12 @@ import '../../app/theme/app_theme.dart';
 import '../../app/theme/colors.dart';
 import '../../app/theme/text_styles.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
-import '../di/injection.dart';
 import '../network/mock_response.dart';
 
 /// The navigation drawer behind the Figma hamburger menu.
+///
+/// In debug builds it also shows "Simulate response" when the app provides
+/// a [MockResponseScope] with settings in it.
 class AppDrawer extends StatelessWidget {
   /// Creates the drawer.
   const AppDrawer({super.key});
@@ -19,17 +21,9 @@ class AppDrawer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final location = GoRouterState.of(context).matchedLocation;
-
-    Widget item(IconData icon, String label, String path) => ListTile(
-      leading: Icon(icon),
-      title: Text(label),
-      selected: location.startsWith(path),
-      selectedColor: AppColors.primary,
-      onTap: () {
-        Navigator.of(context).pop();
-        context.go(path);
-      },
-    );
+    final mockResponses = kDebugMode
+        ? context.read<MockResponseScope>().settings
+        : null;
 
     return Drawer(
       child: SafeArea(
@@ -45,17 +39,32 @@ class AppDrawer extends StatelessWidget {
                 style: AppTextStyles.title.copyWith(color: AppColors.onPrimary),
               ),
             ),
-            item(Icons.dashboard_outlined, 'Dashboard', AppRoutes.dashboard),
-            item(Icons.inventory_2_outlined, 'My Orders', AppRoutes.orders),
-            item(
-              Icons.notifications_none,
-              'Notifications',
-              AppRoutes.notifications,
+            _DrawerItem(
+              icon: Icons.dashboard_outlined,
+              label: 'Dashboard',
+              path: AppRoutes.dashboard,
+              location: location,
             ),
-            item(Icons.file_download_outlined, 'Exports', AppRoutes.exports),
+            _DrawerItem(
+              icon: Icons.inventory_2_outlined,
+              label: 'My Orders',
+              path: AppRoutes.orders,
+              location: location,
+            ),
+            _DrawerItem(
+              icon: Icons.notifications_none,
+              label: 'Notifications',
+              path: AppRoutes.notifications,
+              location: location,
+            ),
+            _DrawerItem(
+              icon: Icons.file_download_outlined,
+              label: 'Exports',
+              path: AppRoutes.exports,
+              location: location,
+            ),
             const Spacer(),
-            if (kDebugMode && getIt.isRegistered<MockResponseSettings>())
-              _SimulateResponseTile(getIt<MockResponseSettings>()),
+            if (mockResponses != null) _SimulateResponseTile(mockResponses),
             const Divider(),
             ListTile(
               leading: const Icon(Icons.logout),
@@ -68,6 +77,35 @@ class AppDrawer extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// One destination; highlighted while [location] is under [path].
+class _DrawerItem extends StatelessWidget {
+  const _DrawerItem({
+    required this.icon,
+    required this.label,
+    required this.path,
+    required this.location,
+  });
+
+  final IconData icon;
+  final String label;
+  final String path;
+  final String location;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: Icon(icon),
+      title: Text(label),
+      selected: location.startsWith(path),
+      selectedColor: AppColors.primary,
+      onTap: () {
+        Navigator.of(context).pop();
+        context.go(path);
+      },
     );
   }
 }

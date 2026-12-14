@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_theme.dart';
 import '../../../../app/theme/text_styles.dart';
-import '../../../../core/error/failures.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_error_view.dart';
 import '../../../../core/widgets/empty_view.dart';
@@ -40,11 +39,8 @@ class InvoiceHistoryTab extends StatelessWidget {
           message: 'No invoice for this order yet.',
           icon: Icons.receipt_long_outlined,
         ),
-        InvoiceHistoryFailure(:final failure) => AppErrorView(
-          message: failure.message,
-          icon: failure is NoConnectionFailure
-              ? Icons.wifi_off
-              : Icons.error_outline,
+        InvoiceHistoryFailure(:final failure) => AppErrorView.failure(
+          failure,
           onRetry: cubit.retry,
         ),
       },

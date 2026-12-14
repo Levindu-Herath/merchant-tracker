@@ -31,6 +31,8 @@ class OrderDetailsCubit extends Cubit<OrderDetailsState> {
     _live = null;
     await _subscription?.cancel();
     _subscription = null;
+    // Closed while cancelling: emitting or listening now would fail or leak.
+    if (isClosed) return;
     if (merchantId != null) {
       _subscription = _repository.watchStatuses(merchantId).listen(_onLive);
     }

@@ -31,6 +31,20 @@ class MockResponseSettings extends ValueNotifier<SimulatedResponse> {
   MockResponseSettings() : super(SimulatedResponse.none);
 }
 
+/// Carries [MockResponseSettings] down the widget tree for the debug
+/// drawer entry.
+///
+/// A plain holder because Provider refuses to provide a [Listenable]
+/// itself: it would not rebuild dependents when the value changes. The
+/// drawer listens to [settings] with a ValueListenableBuilder instead.
+class MockResponseScope {
+  /// Wraps [settings]; null when the switch is not available (release).
+  const MockResponseScope(this.settings);
+
+  /// The switch, or null.
+  final MockResponseSettings? settings;
+}
+
 /// Adds the Postman mock headers that pick a saved example.
 ///
 /// `x-mock-response-code` picks the 401 or 500 example. The empty example

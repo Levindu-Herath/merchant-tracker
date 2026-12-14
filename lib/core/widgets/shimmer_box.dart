@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 
+import '../../app/theme/app_theme.dart';
 import '../../app/theme/colors.dart';
 
 /// Runs one shimmer sweep across all the [ShimmerBox]es in [child].
@@ -54,6 +55,40 @@ class ShimmerBox extends StatelessWidget {
         shape: circle ? BoxShape.circle : BoxShape.rectangle,
         borderRadius: circle ? null : BorderRadius.circular(radius),
       ),
+    );
+  }
+}
+
+/// A white card in a loading skeleton, with a shimmer over [child].
+class SkeletonCard extends StatelessWidget {
+  /// Creates a card of [height] (null to fit [child]).
+  const SkeletonCard({
+    super.key,
+    required this.child,
+    this.height,
+    this.padding = const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+    this.radius = AppRadii.panel,
+  });
+
+  /// The skeleton, built from [ShimmerBox]es.
+  final Widget child;
+
+  /// Height, or null to fit [child].
+  final double? height;
+
+  /// Space between the card edge and [child].
+  final EdgeInsetsGeometry padding;
+
+  /// Corner radius.
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: height,
+      padding: padding,
+      decoration: AppDecorations.card(radius: radius),
+      child: AppShimmer(child: child),
     );
   }
 }

@@ -31,6 +31,8 @@ class OrderHistoryCubit extends Cubit<OrderHistoryState> {
     _rest = null;
     _live = const [];
     await _subscription?.cancel();
+    // Closed while cancelling: emitting or listening now would fail or leak.
+    if (isClosed) return;
     emit(const OrderHistoryLoading());
     // Events that arrive before the REST history are kept and merged in.
     _subscription = _repository.watchEvents(id).listen((result) {

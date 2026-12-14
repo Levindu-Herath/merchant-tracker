@@ -8,16 +8,14 @@ import '../../../../app/router.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../app/theme/colors.dart';
 import '../../../../app/theme/text_styles.dart';
-import '../../../../core/error/failures.dart';
 import '../../../../core/widgets/app_drawer.dart';
 import '../../../../core/widgets/app_error_view.dart';
 import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/main_app_bar.dart';
-import '../../../../core/widgets/shimmer_box.dart';
 import '../bloc/order_list_bloc.dart';
 import '../cubit/export_cubit.dart';
 import '../widgets/export_button.dart';
-import '../widgets/order_row.dart';
+import '../widgets/order_list_view.dart';
 
 /// Merchant Orders 3: the orders for one status (or all), with search,
 /// pull to refresh and infinite scroll.
@@ -111,10 +109,8 @@ class _SearchFieldState extends State<_SearchField> {
     super.dispose();
   }
 
-  void _changed(String text) {
-    context.read<OrderListBloc>().add(OrderSearchChanged(text));
-    setState(() {});
-  }
+  void _changed(String text) =>
+      context.read<OrderListBloc>().add(OrderSearchChanged(text));
 
   @override
   Widget build(BuildContext context) {
@@ -125,24 +121,28 @@ class _SearchFieldState extends State<_SearchField> {
         AppSizes.orderListInset,
         AppSpacing.md,
       ),
-      child: TextField(
-        key: OrderListPage.searchKey,
-        controller: _controller,
-        onChanged: _changed,
-        textInputAction: TextInputAction.search,
-        style: AppTextStyles.body,
-        decoration: AppInputs.search(
-          hint: 'Search order ID or customer',
-          suffix: _controller.text.isEmpty
-              ? null
-              : IconButton(
-                  tooltip: 'Clear search',
-                  icon: const Icon(Icons.close),
-                  onPressed: () {
-                    _controller.clear();
-                    _changed('');
-                  },
-                ),
+      // Rebuilds with the text, to show the clear button only when needed.
+      child: ValueListenableBuilder<TextEditingValue>(
+        valueListenable: _controller,
+        builder: (context, value, _) => TextField(
+          key: OrderListPage.searchKey,
+          controller: _controller,
+          onChanged: _changed,
+          textInputAction: TextInputAction.search,
+          style: AppTextStyles.body,
+          decoration: AppInputs.search(
+            hint: 'Search order ID or customer',
+            suffix: value.text.isEmpty
+                ? null
+                : IconButton(
+                    tooltip: 'Clear search',
+                    icon: const Icon(Icons.close),
+                    onPressed: () {
+                      _controller.clear();
+                      _changed('');
+                    },
+                  ),
+          ),
         ),
       ),
     );
@@ -157,16 +157,13 @@ class _Body extends StatelessWidget {
     final bloc = context.read<OrderListBloc>();
     return BlocBuilder<OrderListBloc, OrderListState>(
       builder: (context, state) => switch (state) {
-        OrderListInitial() || OrderListLoading() => const _Skeleton(),
-        OrderListLoaded() => _Refreshable(child: _List(state: state)),
+        OrderListInitial() || OrderListLoading() => const OrderListSkeleton(),
+        OrderListLoaded() => _Refreshable(child: OrderListView(state: state)),
         OrderListEmpty() => const _Refreshable(
           child: _Scrollable(child: EmptyView(message: 'No orders here yet.')),
         ),
-        OrderListFailure(:final failure) => AppErrorView(
-          message: failure.message,
-          icon: failure is NoConnectionFailure
-              ? Icons.wifi_off
-              : Icons.error_outline,
+        OrderListFailure(:final failure) => AppErrorView.failure(
+          failure,
           onRetry: () => bloc.add(const OrderListRefreshed()),
         ),
       },
@@ -207,155 +204,6 @@ class _Scrollable extends StatelessWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: constraints.maxHeight),
           child: child,
-        ),
-      ),
-    );
-  }
-}
-
-/// Rows plus the paging footer. Asks for the next page near the end.
-class _List extends StatelessWidget {
-  const _List({required this.state});
-
-  /// How close to the end, in pixels, the next page is requested.
-  static const _loadAhead = 300.0;
-
-  final OrderListLoaded state;
-
-  bool _onScroll(BuildContext context, ScrollNotification n) {
-    if (n.metrics.extentAfter < _loadAhead &&
-        state.hasMore &&
-        !state.loadingMore &&
-        state.loadMoreFailure == null) {
-      context.read<OrderListBloc>().add(const OrderListNextPageRequested());
-    }
-    return false;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final rows = state.visibleItems;
-    return NotificationListener<ScrollNotification>(
-      onNotification: (n) => _onScroll(context, n),
-      child: ListView.separated(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(
-          AppSizes.orderListInset,
-          0,
-          AppSizes.orderListInset,
-          AppSpacing.xl,
-        ),
-        itemCount: rows.length + 1,
-        separatorBuilder: (_, _) =>
-            const SizedBox(height: AppSizes.orderRowGap),
-        itemBuilder: (context, index) {
-          if (index == rows.length) {
-            return _Footer(state: state, noMatches: rows.isEmpty);
-          }
-          final order = rows[index];
-          return OrderRow(
-            key: ValueKey(order.id),
-            order: order,
-            onAction: (action) => context.push(switch (action) {
-              OrderRowAction.viewDetails => AppRoutes.order(order.id),
-              OrderRowAction.activity => AppRoutes.orderActivity(order.id),
-              OrderRowAction.track => AppRoutes.orderTrack(order.id),
-            }),
-          );
-        },
-      ),
-    );
-  }
-}
-
-/// Under the rows: a spinner, a retry, "Load more", or no-match text.
-class _Footer extends StatelessWidget {
-  const _Footer({required this.state, required this.noMatches});
-
-  final OrderListLoaded state;
-  final bool noMatches;
-
-  @override
-  Widget build(BuildContext context) {
-    final bloc = context.read<OrderListBloc>();
-    final failure = state.loadMoreFailure;
-    final children = <Widget>[
-      if (noMatches)
-        Text(
-          'No loaded orders match "${state.query}".',
-          style: AppTextStyles.caption,
-          textAlign: TextAlign.center,
-        ),
-      if (state.loadingMore)
-        const SizedBox.square(
-          dimension: AppSizes.buttonSpinner,
-          child: CircularProgressIndicator(strokeWidth: 2),
-        )
-      else if (failure != null) ...[
-        Text(
-          failure.message,
-          style: AppTextStyles.caption,
-          textAlign: TextAlign.center,
-        ),
-        TextButton(
-          onPressed: () => bloc.add(const OrderListNextPageRequested()),
-          child: const Text('Retry'),
-        ),
-      ] else if (state.hasMore)
-        // Also covers a search that leaves too few rows to scroll.
-        TextButton(
-          onPressed: () => bloc.add(const OrderListNextPageRequested()),
-          child: const Text('Load more'),
-        ),
-    ];
-    if (children.isEmpty) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-      child: Column(children: children),
-    );
-  }
-}
-
-class _Skeleton extends StatelessWidget {
-  const _Skeleton();
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      label: 'Loading',
-      child: ListView.separated(
-        physics: const NeverScrollableScrollPhysics(),
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSizes.orderListInset,
-        ),
-        itemCount: 8,
-        separatorBuilder: (_, _) =>
-            const SizedBox(height: AppSizes.orderRowGap),
-        itemBuilder: (_, _) => Container(
-          height: AppSizes.orderRowHeight,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(AppRadii.panel),
-            boxShadow: AppShadows.card,
-          ),
-          child: const AppShimmer(
-            child: Row(
-              children: [
-                Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    ShimmerBox(width: 96, height: 14),
-                    SizedBox(height: AppSpacing.xs),
-                    ShimmerBox(width: 128, height: 12),
-                  ],
-                ),
-                Spacer(),
-                ShimmerBox(width: 80, height: 22),
-              ],
-            ),
-          ),
         ),
       ),
     );

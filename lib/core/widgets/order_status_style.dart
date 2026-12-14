@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../../app/theme/colors.dart';
-import '../../../../app/theme/status_colors.dart';
-import '../../domain/order_status.dart';
+import '../../app/theme/colors.dart';
+import '../../app/theme/status_colors.dart';
+import '../../features/orders/domain/order_status.dart';
 
 /// Icon, circle colour and chip tone for each [OrderStatus].
 ///

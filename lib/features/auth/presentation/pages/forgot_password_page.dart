@@ -6,6 +6,7 @@ import '../../../../app/router.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../app/theme/colors.dart';
 import '../../../../app/theme/text_styles.dart';
+import '../../../../core/error/failures.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/gradient_button.dart';
 import '../cubit/forgot_password_cubit.dart';
@@ -77,7 +78,16 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                     ForgotPasswordSent() => _SentView(onDone: _backToLogin),
                     ForgotPasswordInitial() ||
                     ForgotPasswordLoading() ||
-                    ForgotPasswordFailure() => _form(state, busy),
+                    ForgotPasswordFailure() => _ResetForm(
+                      formKey: _formKey,
+                      email: _email,
+                      busy: busy,
+                      failure: switch (state) {
+                        ForgotPasswordFailure(:final failure) => failure,
+                        _ => null,
+                      },
+                      onSubmit: _submit,
+                    ),
                   },
                 ),
               ),
@@ -87,10 +97,28 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
       ),
     );
   }
+}
 
-  Widget _form(ForgotPasswordState state, bool busy) {
+/// The email field and Submit, with the failure under the field.
+class _ResetForm extends StatelessWidget {
+  const _ResetForm({
+    required this.formKey,
+    required this.email,
+    required this.busy,
+    required this.failure,
+    required this.onSubmit,
+  });
+
+  final GlobalKey<FormState> formKey;
+  final TextEditingController email;
+  final bool busy;
+  final Failure? failure;
+  final VoidCallback onSubmit;
+
+  @override
+  Widget build(BuildContext context) {
     return Form(
-      key: _formKey,
+      key: formKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -107,7 +135,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
             width: AppSizes.forgotFieldWidth,
             child: TextFormField(
               key: ForgotPasswordPage.emailKey,
-              controller: _email,
+              controller: email,
               enabled: !busy,
               style: AppTextStyles.field,
               keyboardType: TextInputType.emailAddress,
@@ -115,10 +143,10 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
               autofillHints: const [AutofillHints.email],
               decoration: AppInputs.underline(hint: 'name@example.com'),
               validator: Validators.email,
-              onFieldSubmitted: (_) => _submit(),
+              onFieldSubmitted: (_) => onSubmit(),
             ),
           ),
-          if (state case ForgotPasswordFailure(:final failure)) ...[
+          if (failure case final failure?) ...[
             const SizedBox(height: AppSpacing.md),
             Text(failure.message, style: AppTextStyles.error),
           ],
@@ -127,7 +155,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
             key: ForgotPasswordPage.submitKey,
             label: 'Submit',
             loading: busy,
-            onPressed: _submit,
+            onPressed: onSubmit,
           ),
         ],
       ),

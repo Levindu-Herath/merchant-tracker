@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_theme.dart';
-import '../../../../app/theme/colors.dart';
 import '../../../../app/theme/text_styles.dart';
 
 /// A white card with a centred heading, as used for Orders Statistics and
@@ -19,11 +18,7 @@ class DashboardCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadii.panel),
-        boxShadow: AppShadows.card,
-      ),
+      decoration: AppDecorations.card(),
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.xl,
         AppSpacing.md,

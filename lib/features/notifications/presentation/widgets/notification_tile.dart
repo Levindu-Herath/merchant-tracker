@@ -5,7 +5,7 @@ import '../../../../app/theme/colors.dart';
 import '../../../../app/theme/text_styles.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/status_chip.dart';
-import '../../../orders/presentation/widgets/order_status_style.dart';
+import '../../../../core/widgets/order_status_style.dart';
 import '../../domain/app_notification.dart';
 
 /// One inbox row: unread dot, title, status chip, time.
