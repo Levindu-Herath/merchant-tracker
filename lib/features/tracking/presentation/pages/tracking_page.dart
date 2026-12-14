@@ -7,7 +7,6 @@ import '../../../../app/router.dart';
 import '../../../../app/theme/colors.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../app/theme/text_styles.dart';
-import '../../../../core/error/failures.dart';
 import '../../../../core/widgets/app_error_view.dart';
 import '../../../../core/widgets/empty_view.dart';
 import '../cubit/tracking_cubit.dart';
@@ -79,11 +78,8 @@ class TrackingPage extends StatelessWidget {
             message: TrackingNotStarted.message,
             icon: Icons.local_shipping_outlined,
           ),
-          TrackingFailure(:final failure) => AppErrorView(
-            message: failure.message,
-            icon: failure is NoConnectionFailure
-                ? Icons.wifi_off
-                : Icons.error_outline,
+          TrackingFailure(:final failure) => AppErrorView.failure(
+            failure,
             onRetry: cubit.retry,
           ),
         },

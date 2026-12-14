@@ -6,7 +6,7 @@ import '../../../../app/theme/text_styles.dart';
 import '../../../../core/widgets/status_chip.dart';
 import '../../domain/order_status.dart';
 import '../../domain/order_summary.dart';
-import 'order_status_style.dart';
+import '../../../../core/widgets/order_status_style.dart';
 
 /// What the ⋮ menu of an order row can do.
 enum OrderRowAction {
@@ -78,7 +78,7 @@ class OrderRow extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: AppSizes.lineGap),
                       Text(
                         order.customerName,
                         style: AppTextStyles.caption,

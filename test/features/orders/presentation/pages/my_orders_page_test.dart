@@ -9,7 +9,7 @@ import 'package:merchant_tracker/features/orders/domain/order_counts.dart';
 import 'package:merchant_tracker/features/orders/domain/order_status.dart';
 import 'package:merchant_tracker/features/orders/presentation/cubit/order_summary_cubit.dart';
 import 'package:merchant_tracker/features/orders/presentation/pages/my_orders_page.dart';
-import 'package:merchant_tracker/features/orders/presentation/widgets/order_status_style.dart';
+import 'package:merchant_tracker/core/widgets/order_status_style.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shimmer/shimmer.dart';
 

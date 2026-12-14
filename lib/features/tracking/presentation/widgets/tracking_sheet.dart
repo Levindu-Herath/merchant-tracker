@@ -7,7 +7,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/status_chip.dart';
 import '../../../../core/widgets/timeline_tile.dart';
 import '../../../orders/domain/order_status.dart';
-import '../../../orders/presentation/widgets/order_status_style.dart';
+import '../../../../core/widgets/order_status_style.dart';
 import '../../domain/route_geometry.dart';
 import '../../domain/tracking.dart';
 import 'tracking_map.dart';

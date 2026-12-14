@@ -8,10 +8,11 @@ import '../../../../app/theme/app_theme.dart';
 import '../../../../app/theme/colors.dart';
 import '../../../../app/theme/text_styles.dart';
 import '../../../../core/error/failures.dart';
-import '../../../../core/utils/validators.dart';
+import '../../../../core/widgets/app_error_view.dart';
 import '../../../../core/widgets/app_logo.dart';
 import '../../../../core/widgets/gradient_button.dart';
 import '../bloc/auth_bloc.dart';
+import '../widgets/login_fields.dart';
 
 /// Login 12: email and password, Remember Me, gradient Log In button and
 /// the delivery illustration. Validates before sending [LoginRequested].
@@ -43,7 +44,6 @@ class _LoginPageState extends State<LoginPage> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   bool _rememberMe = false;
-  bool _obscure = true;
 
   @override
   void dispose() {
@@ -96,11 +96,26 @@ class _LoginPageState extends State<LoginPage> {
                         children: [
                           const AppLogo(),
                           const SizedBox(height: AppSpacing.xxxl),
-                          _emailField(busy),
+                          LoginEmailField(
+                            fieldKey: LoginPage.emailKey,
+                            controller: _email,
+                            enabled: !busy,
+                          ),
                           const SizedBox(height: AppSpacing.xxl),
-                          _passwordField(busy),
+                          LoginPasswordField(
+                            fieldKey: LoginPage.passwordKey,
+                            controller: _password,
+                            enabled: !busy,
+                            onSubmitted: _submit,
+                          ),
                           const SizedBox(height: AppSpacing.md),
-                          _rememberMeRow(busy),
+                          RememberMeRow(
+                            checkboxKey: LoginPage.rememberKey,
+                            value: _rememberMe,
+                            onChanged: busy
+                                ? null
+                                : (v) => setState(() => _rememberMe = v),
+                          ),
                           if (failure != null) ...[
                             const SizedBox(height: AppSpacing.sm),
                             _FormError(
@@ -148,72 +163,6 @@ class _LoginPageState extends State<LoginPage> {
       ),
     );
   }
-
-  Widget _emailField(bool busy) => TextFormField(
-    key: LoginPage.emailKey,
-    controller: _email,
-    enabled: !busy,
-    style: AppTextStyles.field,
-    keyboardType: TextInputType.emailAddress,
-    textInputAction: TextInputAction.next,
-    autocorrect: false,
-    autofillHints: const [AutofillHints.email],
-    decoration: AppInputs.underline(
-      hint: 'Enter your email',
-      icon: Icons.mail_outline,
-    ),
-    validator: Validators.email,
-  );
-
-  Widget _passwordField(bool busy) => TextFormField(
-    key: LoginPage.passwordKey,
-    controller: _password,
-    enabled: !busy,
-    style: AppTextStyles.field,
-    obscureText: _obscure,
-    textInputAction: TextInputAction.done,
-    autocorrect: false,
-    enableSuggestions: false,
-    autofillHints: const [AutofillHints.password],
-    decoration: AppInputs.underline(
-      hint: 'Enter your password',
-      icon: Icons.lock,
-      suffix: IconButton(
-        tooltip: _obscure ? 'Show password' : 'Hide password',
-        icon: Icon(
-          _obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-          color: AppColors.muted,
-        ),
-        onPressed: () => setState(() => _obscure = !_obscure),
-      ),
-    ),
-    validator: Validators.password,
-    onFieldSubmitted: (_) => _submit(),
-  );
-
-  Widget _rememberMeRow(bool busy) => InkWell(
-    onTap: busy ? null : () => setState(() => _rememberMe = !_rememberMe),
-    child: Row(
-      children: [
-        Checkbox(
-          key: LoginPage.rememberKey,
-          value: _rememberMe,
-          onChanged: busy
-              ? null
-              : (v) => setState(() => _rememberMe = v ?? false),
-          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          visualDensity: VisualDensity.compact,
-          side: const BorderSide(color: AppColors.muted),
-          activeColor: AppColors.primary,
-        ),
-        const SizedBox(width: AppSpacing.xs),
-        Text(
-          'Remember Me',
-          style: AppTextStyles.field.copyWith(color: AppColors.muted),
-        ),
-      ],
-    ),
-  );
 }
 
 /// Error shown under the form. "Too many attempts" adds a link to reset
@@ -235,9 +184,7 @@ class _FormError extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Icon(
-                failure is NoConnectionFailure
-                    ? Icons.wifi_off
-                    : Icons.error_outline,
+                failure.icon,
                 size: AppSizes.inlineIcon,
                 color: AppColors.error,
               ),

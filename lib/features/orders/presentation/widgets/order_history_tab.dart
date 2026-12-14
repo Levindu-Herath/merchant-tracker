@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_theme.dart';
 import '../../../../app/theme/text_styles.dart';
-import '../../../../core/error/failures.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_error_view.dart';
 import '../../../../core/widgets/empty_view.dart';
@@ -43,11 +42,8 @@ class OrderHistoryTab extends StatelessWidget {
           message: 'No status changes yet.',
           icon: Icons.history,
         ),
-        OrderHistoryFailure(:final failure) => AppErrorView(
-          message: failure.message,
-          icon: failure is NoConnectionFailure
-              ? Icons.wifi_off
-              : Icons.error_outline,
+        OrderHistoryFailure(:final failure) => AppErrorView.failure(
+          failure,
           onRetry: cubit.retry,
         ),
       },

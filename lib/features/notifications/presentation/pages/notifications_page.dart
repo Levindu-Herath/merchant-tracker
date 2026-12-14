@@ -6,7 +6,6 @@ import '../../../../app/router.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../app/theme/colors.dart';
 import '../../../../app/theme/text_styles.dart';
-import '../../../../core/error/failures.dart';
 import '../../../../core/widgets/app_drawer.dart';
 import '../../../../core/widgets/app_error_view.dart';
 import '../../../../core/widgets/empty_view.dart';
@@ -102,11 +101,8 @@ class _NotificationsPageState extends State<NotificationsPage> {
                       'your orders here.',
                   icon: Icons.notifications_none,
                 ),
-                NotificationsFailure(:final failure) => AppErrorView(
-                  message: failure.message,
-                  icon: failure is NoConnectionFailure
-                      ? Icons.wifi_off
-                      : Icons.error_outline,
+                NotificationsFailure(:final failure) => AppErrorView.failure(
+                  failure,
                   onRetry: cubit.retry,
                 ),
               };
@@ -192,24 +188,16 @@ class _Skeleton extends StatelessWidget {
         itemCount: 5,
         separatorBuilder: (_, _) =>
             const SizedBox(height: AppSizes.orderRowGap),
-        itemBuilder: (_, _) => Container(
+        itemBuilder: (_, _) => const SkeletonCard(
           height: AppSizes.orderRowHeight + AppSpacing.lg,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(AppRadii.panel),
-            boxShadow: AppShadows.card,
-          ),
-          child: const AppShimmer(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ShimmerBox(width: 190, height: 14),
-                SizedBox(height: AppSpacing.sm),
-                ShimmerBox(width: 140, height: 20),
-              ],
-            ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ShimmerBox(width: 190, height: 14),
+              SizedBox(height: AppSpacing.sm),
+              ShimmerBox(width: 140, height: 20),
+            ],
           ),
         ),
       ),

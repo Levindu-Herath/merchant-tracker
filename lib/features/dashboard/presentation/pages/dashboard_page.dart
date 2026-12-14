@@ -7,11 +7,11 @@ import '../../../../app/router.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../app/theme/colors.dart';
 import '../../../../app/theme/text_styles.dart';
-import '../../../../core/error/failures.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_drawer.dart';
 import '../../../../core/widgets/app_error_view.dart';
 import '../../../../core/widgets/empty_view.dart';
+import '../../../../core/widgets/footer_scroll.dart';
 import '../../../../core/widgets/main_app_bar.dart';
 import '../../../../core/widgets/shimmer_box.dart';
 import '../../../../core/widgets/stat_card.dart';
@@ -40,75 +40,25 @@ class DashboardPage extends StatelessWidget {
         onRefresh: cubit.refresh,
         child: BlocBuilder<DashboardCubit, DashboardState>(
           builder: (context, state) => switch (state) {
-            DashboardInitial() || DashboardLoading() => const _Scroll(
+            DashboardInitial() || DashboardLoading() => const FooterListView(
+              padding: AppSizes.dashboardPadding,
               children: [_DashboardSkeleton()],
             ),
-            DashboardLoaded(:final summary) => _Scroll(
+            DashboardLoaded(:final summary) => FooterListView(
+              padding: AppSizes.dashboardPadding,
               children: [_Statistics(summary: summary)],
             ),
-            DashboardEmpty() => _Scroll(
-              fill: true,
-              children: [
-                EmptyView(
-                  message: 'No orders yet. Your totals will show here.',
-                  actionLabel: 'Refresh',
-                  onAction: cubit.load,
-                ),
-              ],
+            DashboardEmpty() => FooterFill(
+              child: EmptyView(
+                message: 'No orders yet. Your totals will show here.',
+                actionLabel: 'Refresh',
+                onAction: cubit.load,
+              ),
             ),
-            DashboardFailure(:final failure) => _Scroll(
-              fill: true,
-              children: [
-                AppErrorView(
-                  message: failure.message,
-                  icon: failure is NoConnectionFailure
-                      ? Icons.wifi_off
-                      : Icons.error_outline,
-                  onRetry: cubit.load,
-                ),
-              ],
+            DashboardFailure(:final failure) => FooterFill(
+              child: AppErrorView.failure(failure, onRetry: cubit.load),
             ),
           },
-        ),
-      ),
-    );
-  }
-}
-
-/// Always scrollable, so pull to refresh works in every state.
-class _Scroll extends StatelessWidget {
-  const _Scroll({required this.children, this.fill = false});
-
-  final List<Widget> children;
-
-  /// Centres a single error or empty view in the space.
-  final bool fill;
-
-  @override
-  Widget build(BuildContext context) {
-    if (fill) {
-      return CustomScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        slivers: [
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: Column(
-              children: [
-                Expanded(child: Center(child: children.single)),
-                const PoweredByFooter(),
-              ],
-            ),
-          ),
-        ],
-      );
-    }
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: AppSizes.maxContentWidth),
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: AppSizes.dashboardPadding,
-          children: [...children, const PoweredByFooter()],
         ),
       ),
     );
@@ -247,7 +197,54 @@ class _DashboardSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget stat() => const Row(
+    return Semantics(
+      label: 'Loading',
+      child: const Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _SkeletonCard(title: 'Orders Statistics', rows: 1),
+          SizedBox(height: AppSpacing.xl),
+          _SkeletonCard(title: 'Finance Statistics', rows: 2),
+          SizedBox(height: AppSpacing.xl),
+          _StatusStatisticsCard(),
+        ],
+      ),
+    );
+  }
+}
+
+/// A [DashboardCard] with [rows] pairs of shimmering stats.
+class _SkeletonCard extends StatelessWidget {
+  const _SkeletonCard({required this.title, required this.rows});
+
+  final String title;
+  final int rows;
+
+  @override
+  Widget build(BuildContext context) {
+    return DashboardCard(
+      title: title,
+      child: AppShimmer(
+        child: Column(
+          children: [
+            for (var i = 0; i < rows; i++) ...[
+              if (i > 0) const SizedBox(height: AppSpacing.xl),
+              const StatPair(left: _SkeletonStat(), right: _SkeletonStat()),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One stat placeholder: icon block, value and label bars.
+class _SkeletonStat extends StatelessWidget {
+  const _SkeletonStat();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Row(
       children: [
         ShimmerBox(width: AppSizes.statIcon, height: AppSizes.statIcon),
         SizedBox(width: AppSpacing.md),
@@ -262,33 +259,6 @@ class _DashboardSkeleton extends StatelessWidget {
           ),
         ),
       ],
-    );
-    Widget card(String title, int rows) => DashboardCard(
-      title: title,
-      child: AppShimmer(
-        child: Column(
-          children: [
-            for (var i = 0; i < rows; i++) ...[
-              if (i > 0) const SizedBox(height: AppSpacing.xl),
-              StatPair(left: stat(), right: stat()),
-            ],
-          ],
-        ),
-      ),
-    );
-
-    return Semantics(
-      label: 'Loading',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          card('Orders Statistics', 1),
-          const SizedBox(height: AppSpacing.xl),
-          card('Finance Statistics', 2),
-          const SizedBox(height: AppSpacing.xl),
-          const _StatusStatisticsCard(),
-        ],
-      ),
     );
   }
 }
