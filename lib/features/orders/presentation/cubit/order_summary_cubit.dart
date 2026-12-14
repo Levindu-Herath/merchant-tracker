@@ -38,6 +38,8 @@ class OrderSummaryCubit extends Cubit<OrderSummaryState> {
   Future<void> watch(String merchantId) async {
     _merchantId = merchantId;
     await _stop();
+    // Closed while stopping: emitting or listening now would fail or leak.
+    if (isClosed) return;
     emit(const OrderSummaryLoading());
     _firstResultTimer = Timer(firstResultTimeout, () {
       _stop();

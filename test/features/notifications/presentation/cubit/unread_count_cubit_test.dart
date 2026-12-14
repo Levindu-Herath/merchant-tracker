@@ -58,4 +58,14 @@ void main() {
     },
     verify: (_) => verify(() => repo.watchUnreadCount(testUid)).called(1),
   );
+
+  test('watch after close does not start a listener', () async {
+    final cubit = UnreadCountCubit(repo);
+    await cubit.close();
+
+    await cubit.watch(testUid);
+
+    verifyNever(() => repo.watchUnreadCount(any()));
+    expect(counts.hasListener, isFalse);
+  });
 }

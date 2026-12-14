@@ -27,6 +27,7 @@ class ForgotPasswordCubit extends Cubit<ForgotPasswordState> {
     if (state is ForgotPasswordLoading) return;
     emit(const ForgotPasswordLoading());
     final result = await _repository.sendPasswordReset(email.trim());
+    if (isClosed) return;
     emit(switch (result) {
       Ok() => const ForgotPasswordSent(),
       Err(:final failure) when _isSafeToShow(failure) => ForgotPasswordFailure(

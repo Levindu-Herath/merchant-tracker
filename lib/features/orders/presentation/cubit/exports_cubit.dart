@@ -27,6 +27,8 @@ class ExportsCubit extends Cubit<ExportsState> {
   Future<void> watch(String uid) async {
     _uid = uid;
     await _subscription?.cancel();
+    // Closed while cancelling: emitting or listening now would fail or leak.
+    if (isClosed) return;
     emit(const ExportsLoading());
     _subscription = _repository.watchExports(uid).listen((result) {
       final opening = switch (state) {

@@ -80,4 +80,17 @@ void main() {
       'If an account exists for this email, we sent a reset link.',
     );
   });
+
+  test('closing during the request does not emit after close', () async {
+    final reply = Completer<Result<void>>();
+    when(() => repo.sendPasswordReset(any())).thenAnswer((_) => reply.future);
+    final cubit = ForgotPasswordCubit(repo);
+
+    final submitting = cubit.submit('shop@example.com');
+    await cubit.close();
+    reply.complete(const Ok<void>(null));
+
+    await expectLater(submitting, completes);
+    expect(cubit.state, const ForgotPasswordLoading());
+  });
 }

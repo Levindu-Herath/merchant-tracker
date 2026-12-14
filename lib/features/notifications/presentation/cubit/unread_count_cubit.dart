@@ -21,6 +21,8 @@ class UnreadCountCubit extends Cubit<int> {
     if (uid == _uid && _subscription != null) return;
     _uid = uid;
     await _subscription?.cancel();
+    // Closed while cancelling: emitting or listening now would fail or leak.
+    if (isClosed) return;
     _subscription = _repository.watchUnreadCount(uid).listen(emit);
   }
 

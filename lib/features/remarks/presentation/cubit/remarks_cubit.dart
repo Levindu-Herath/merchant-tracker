@@ -28,6 +28,8 @@ class RemarksCubit extends Cubit<RemarksState> {
     _orderId = orderId;
     _author = author;
     await _subscription?.cancel();
+    // Closed while cancelling: emitting or listening now would fail or leak.
+    if (isClosed) return;
     emit(RemarksLoading(submission: state.submission));
     _subscription = _repository.watchRemarks(orderId).listen((result) {
       final submission = state.submission;
