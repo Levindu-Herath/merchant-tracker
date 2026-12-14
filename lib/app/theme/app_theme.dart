@@ -207,6 +207,38 @@ abstract final class AppSizes {
 
   /// The grab handle on bottom sheets.
   static const Size sheetHandle = Size(40, 4);
+
+  /// Icon above the message on empty and error views.
+  static const double stateIcon = 56;
+
+  /// Width of the Retry button on error views.
+  static const double stateButtonWidth = 160;
+
+  /// Icon inside a status chip.
+  static const double chipIcon = 14;
+
+  /// Gap after the last app bar action.
+  static const double appBarEndGap = 4;
+
+  /// Hairline gap between two text lines in a row.
+  static const double lineGap = 2;
+}
+
+/// Durations of small UI animations.
+abstract final class AppDurations {
+  /// Expanding or collapsing a row.
+  static const expand = Duration(milliseconds: 200);
+}
+
+/// Box decorations shared by cards across screens.
+abstract final class AppDecorations {
+  /// White card with the Figma card shadow. [radius] defaults to the panel
+  /// radius used by list rows.
+  static BoxDecoration card({double radius = AppRadii.panel}) => BoxDecoration(
+    color: AppColors.surface,
+    borderRadius: BorderRadius.circular(radius),
+    boxShadow: AppShadows.card,
+  );
 }
 
 /// Shadows from the Figma frames.

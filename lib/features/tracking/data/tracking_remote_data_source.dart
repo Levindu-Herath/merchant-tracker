@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
 
 import '../../../core/error/exceptions.dart';
+import '../../../core/network/api_paths.dart';
 import '../../../core/network/api_reader.dart';
-import '../../orders/data/order_remote_data_source.dart';
 import 'tracking_dto.dart';
 
 /// Reads `GET /v1/orders/{id}/tracking`.
@@ -22,8 +22,7 @@ class DioTrackingRemoteDataSource implements TrackingRemoteDataSource {
   final ApiReader _api;
 
   /// Path of order [id]'s tracking.
-  static String trackingPath(String id) =>
-      '${DioOrderRemoteDataSource.orderPath(id)}/tracking';
+  static String trackingPath(String id) => '${ApiPaths.order(id)}/tracking';
 
   @override
   Future<TrackingDto> fetchTracking(String id) async {

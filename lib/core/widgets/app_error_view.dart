@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/theme/app_theme.dart';
 import '../../app/theme/colors.dart';
 import '../../app/theme/text_styles.dart';
+import '../error/failures.dart';
 
 /// Full-screen error state: icon, a plain message and an optional Retry.
 ///
@@ -16,6 +17,16 @@ class AppErrorView extends StatelessWidget {
     this.icon = Icons.error_outline,
     this.actionLabel = 'Retry',
   });
+
+  /// The view for [failure]: its plain message, a wifi icon when offline,
+  /// and Retry when [onRetry] is set.
+  AppErrorView.failure(Failure failure, {Key? key, VoidCallback? onRetry})
+    : this(
+        key: key,
+        message: failure.message,
+        icon: failure.icon,
+        onRetry: onRetry,
+      );
 
   /// Text of the button, e.g. "Back" when retrying cannot help.
   final String actionLabel;
@@ -37,7 +48,11 @@ class AppErrorView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 56, color: AppColors.textSecondary),
+            Icon(
+              icon,
+              size: AppSizes.stateIcon,
+              color: AppColors.textSecondary,
+            ),
             const SizedBox(height: AppSpacing.lg),
             Text(
               message,
@@ -47,7 +62,7 @@ class AppErrorView extends StatelessWidget {
             if (onRetry != null) ...[
               const SizedBox(height: AppSpacing.xl),
               SizedBox(
-                width: 160,
+                width: AppSizes.stateButtonWidth,
                 child: FilledButton(
                   onPressed: onRetry,
                   child: Text(actionLabel),
@@ -59,4 +74,11 @@ class AppErrorView extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The icon that goes with a [Failure].
+extension FailureIcon on Failure {
+  /// A wifi-off icon when offline, otherwise a generic error icon.
+  IconData get icon =>
+      this is NoConnectionFailure ? Icons.wifi_off : Icons.error_outline;
 }

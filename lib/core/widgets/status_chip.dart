@@ -39,7 +39,7 @@ class StatusChip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 14, color: color),
+            Icon(icon, size: AppSizes.chipIcon, color: color),
             const SizedBox(width: AppSpacing.xs),
           ],
           // Shortens rather than overflows in a narrow space.

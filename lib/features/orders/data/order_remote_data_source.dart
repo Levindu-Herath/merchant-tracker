@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../../../core/error/exceptions.dart';
+import '../../../core/network/api_paths.dart';
 import '../../../core/network/api_reader.dart';
 import 'order_dtos.dart';
 
@@ -35,11 +36,10 @@ class DioOrderRemoteDataSource implements OrderRemoteDataSource {
   final ApiReader _api;
 
   /// Path of the orders list.
-  static const ordersPath = '/v1/orders';
+  static const ordersPath = ApiPaths.orders;
 
   /// Path of one order.
-  static String orderPath(String id) =>
-      '$ordersPath/${Uri.encodeComponent(id)}';
+  static String orderPath(String id) => ApiPaths.order(id);
 
   @override
   Future<OrderPageDto> fetchOrders({

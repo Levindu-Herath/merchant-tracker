@@ -50,6 +50,9 @@ abstract final class Formatters {
   /// A count with thousands separators: 1234 becomes "1,234".
   static String count(int value) => _grouped.format(value);
 
+  /// "1 order" or "12 orders".
+  static String orderCount(int n) => n == 1 ? '1 order' : '$n orders';
+
   /// A 0 to 1 ratio as a percentage with at most one decimal: 0.2667
   /// becomes "26.7%" and 0.05 becomes "5%".
   static String percent(double ratio) {
