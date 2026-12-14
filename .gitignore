@@ -31,6 +31,8 @@ migrate_working_dir/
 .pub-cache/
 .pub/
 /build/
+# Release APKs, attached to the GitHub release instead
+/release/
 /coverage/
 
 # Symbolication related
