@@ -17,6 +17,17 @@ import '../../features/dashboard/data/dashboard_repository_impl.dart';
 import '../../features/dashboard/domain/dashboard_repository.dart';
 import '../../features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import '../../features/dashboard/presentation/cubit/status_stats_cubit.dart';
+import '../../features/notifications/data/notification_data_source.dart';
+import '../../features/notifications/data/notification_repository_impl.dart';
+import '../../features/notifications/data/push_messages.dart';
+import '../../features/notifications/data/push_primer_store.dart';
+import '../../features/notifications/data/push_token_registrar.dart';
+import '../../features/notifications/domain/notification_repository.dart';
+import '../../features/notifications/domain/push_primer.dart';
+import '../../features/notifications/domain/push_registry.dart';
+import '../../features/notifications/presentation/cubit/notifications_cubit.dart';
+import '../../features/notifications/presentation/cubit/push_setup_cubit.dart';
+import '../../features/notifications/presentation/cubit/unread_count_cubit.dart';
 import '../../features/orders/data/export_data_source.dart';
 import '../../features/orders/data/export_repository_impl.dart';
 import '../../features/orders/data/order_live_data_source.dart';
@@ -40,9 +51,11 @@ import '../config/env.dart';
 import '../error/result.dart';
 import '../network/dio_client.dart';
 import '../network/mock_response.dart';
+import '../services/deep_links.dart';
 import '../services/file_service.dart';
 import '../services/notification_service.dart';
 import '../services/remember_me_store.dart';
+import '../services/system_settings.dart';
 
 /// The app's service locator.
 final GetIt getIt = GetIt.instance;
@@ -75,6 +88,7 @@ void configureDependencies() {
       () => AuthBloc(
         repository: getIt<AuthRepository>(),
         rememberMe: getIt<RememberMeStore>(),
+        push: getIt<PushRegistry>(),
       ),
     )
     ..registerFactory<ForgotPasswordCubit>(
@@ -178,8 +192,49 @@ void configureDependencies() {
     ..registerFactory<RemarksCubit>(
       () => RemarksCubit(getIt<RemarkRepository>()),
     )
+    // Notifications
+    ..registerLazySingleton<PushRegistry>(
+      () => PushTokenRegistrar(
+        getIt<FirebaseMessaging>(),
+        getIt<FirebaseFirestore>(),
+      ),
+    )
+    ..registerLazySingleton<PushPrimer>(
+      () => PushPrimerStore(SharedPreferencesAsync()),
+    )
+    ..registerLazySingleton<NotificationDataSource>(
+      () => FirestoreNotificationDataSource(getIt<FirebaseFirestore>()),
+    )
+    ..registerLazySingleton<NotificationRepository>(
+      () => NotificationRepositoryImpl(getIt<NotificationDataSource>()),
+    )
+    ..registerLazySingleton<PushMessages>(
+      () => PushMessages(
+        onMessage: FirebaseMessaging.onMessage,
+        onMessageOpenedApp: FirebaseMessaging.onMessageOpenedApp,
+        initialMessage: getIt<FirebaseMessaging>().getInitialMessage,
+        notifications: getIt<NotificationService>(),
+        links: getIt<DeepLinks>(),
+      ),
+    )
+    ..registerFactory<NotificationsCubit>(
+      () => NotificationsCubit(
+        getIt<NotificationRepository>(),
+        getIt<PushRegistry>(),
+        getIt<SystemSettings>(),
+      ),
+    )
+    // App-wide, created once by App: the bell badge and push setup.
+    ..registerFactory<UnreadCountCubit>(
+      () => UnreadCountCubit(getIt<NotificationRepository>()),
+    )
+    ..registerFactory<PushSetupCubit>(
+      () => PushSetupCubit(getIt<PushRegistry>(), getIt<PushPrimer>()),
+    )
     // Services
     ..registerLazySingleton<NotificationService>(
       () => NotificationService(FlutterLocalNotificationsPlugin()),
-    );
+    )
+    ..registerLazySingleton<DeepLinks>(DeepLinks.new)
+    ..registerLazySingleton<SystemSettings>(DeviceSystemSettings.new);
 }

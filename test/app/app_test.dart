@@ -4,11 +4,19 @@ import 'package:merchant_tracker/app/app.dart';
 import 'package:merchant_tracker/core/di/injection.dart';
 import 'package:merchant_tracker/core/error/failures.dart';
 import 'package:merchant_tracker/core/error/result.dart';
+import 'package:merchant_tracker/core/services/deep_links.dart';
 import 'package:merchant_tracker/core/services/file_service.dart';
 import 'package:merchant_tracker/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:merchant_tracker/features/auth/presentation/pages/login_page.dart';
 import 'package:merchant_tracker/features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import 'package:merchant_tracker/features/dashboard/presentation/cubit/status_stats_cubit.dart';
+import 'package:merchant_tracker/features/notifications/domain/push_registry.dart';
+import 'package:merchant_tracker/features/notifications/presentation/cubit/notifications_cubit.dart';
+import 'package:merchant_tracker/features/notifications/presentation/cubit/push_setup_cubit.dart';
+import 'package:merchant_tracker/features/notifications/presentation/cubit/unread_count_cubit.dart';
+import 'package:merchant_tracker/features/notifications/presentation/pages/notifications_page.dart';
+import 'package:merchant_tracker/features/notifications/presentation/widgets/push_primer_dialog.dart';
+import 'package:merchant_tracker/features/notifications/presentation/widgets/unread_bell.dart';
 import 'package:merchant_tracker/features/orders/domain/export_repository.dart';
 import 'package:merchant_tracker/features/orders/domain/order.dart';
 import 'package:merchant_tracker/features/orders/domain/order_event.dart';
@@ -32,6 +40,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../features/auth/auth_fixtures.dart';
 import '../features/dashboard/dashboard_fixtures.dart';
+import '../features/notifications/notification_fixtures.dart';
 
 class _MockOrderRepository extends Mock implements OrderRepository {}
 
@@ -44,8 +53,29 @@ class _MockFileService extends Mock implements FileService {}
 void main() {
   late MockAuthRepository repo;
   late MockRememberMeStore rememberMe;
+  late MockPushRegistry push;
+  late MockPushPrimer primer;
+  late MockNotificationRepository inbox;
 
   setUp(() async {
+    push = MockPushRegistry();
+    primer = MockPushPrimer();
+    inbox = MockNotificationRepository();
+    when(() => push.permission())
+        .thenAnswer((_) async => PushPermission.granted);
+    when(() => push.requestPermission())
+        .thenAnswer((_) async => PushPermission.granted);
+    when(() => push.register(any()))
+        .thenAnswer((_) async => PushAvailability.available);
+    when(() => push.unregister(any())).thenAnswer((_) async => const Ok(null));
+    when(() => primer.wasShown()).thenAnswer((_) async => false);
+    when(() => primer.markShown()).thenAnswer((_) async {});
+    when(() => inbox.watchUnreadCount(any()))
+        .thenAnswer((_) => Stream.value(1));
+    when(() => inbox.watchInbox(any()))
+        .thenAnswer((_) => Stream.value(Ok([testNotification()])));
+    when(() => inbox.markRead(any(), any()))
+        .thenAnswer((_) async => const Ok(null));
     repo = MockAuthRepository();
     rememberMe = MockRememberMeStore();
     when(() => repo.hasSession).thenReturn(false);
@@ -63,8 +93,15 @@ void main() {
 
     await getIt.reset();
     getIt.registerLazySingleton<AuthBloc>(
-      () => AuthBloc(repository: repo, rememberMe: rememberMe),
+      () => AuthBloc(repository: repo, rememberMe: rememberMe, push: push),
     );
+    getIt
+      ..registerLazySingleton(DeepLinks.new)
+      ..registerFactory(() => UnreadCountCubit(inbox))
+      ..registerFactory(() => PushSetupCubit(push, primer))
+      ..registerFactory(
+        () => NotificationsCubit(inbox, push, MockSystemSettings()),
+      );
     final dashboard = MockDashboardRepository();
     when(() => dashboard.getSummary())
         .thenAnswer((_) async => const Ok(testSummary));
@@ -178,7 +215,26 @@ void main() {
     await tester.enterText(find.byKey(LoginPage.passwordKey), 'pw');
     await tester.tap(find.byKey(LoginPage.submitKey));
     await tester.pumpAndSettle();
+
+    // First sign-in: the explanation, then the system prompt and the token.
+    expect(find.text('Get order updates'), findsOneWidget);
+    verifyNever(() => push.requestPermission());
+    await tester.tap(find.byKey(PushPrimerDialog.continueKey));
+    await tester.pumpAndSettle();
+    verifyInOrder([
+      () => primer.markShown(),
+      () => push.requestPermission(),
+      () => push.register(testMerchant.uid),
+    ]);
     expect(find.text('Orders Statistics'), findsOneWidget);
+    // The bell shows the live unread count.
+    expect(
+      find.descendant(
+        of: find.byKey(UnreadBell.buttonKey),
+        matching: find.text('1'),
+      ),
+      findsOneWidget,
+    );
 
     await tester.scrollUntilVisible(find.text('show details'), 100);
     await tester.tap(find.text('show details'));
@@ -230,12 +286,58 @@ void main() {
       findsOneWidget,
     );
 
+    // The bell opens the inbox; a tap marks the entry read and opens the
+    // order.
+    await tester.tap(find.byKey(UnreadBell.buttonKey));
+    await tester.pumpAndSettle();
+    expect(find.text('Order CF0003034 updated'), findsOneWidget);
+    await tester.tap(find.byKey(NotificationsPage.rowKey('n1')));
+    await tester.pumpAndSettle();
+    expect(find.text('View Order Details'), findsOneWidget);
+    verify(() => inbox.markRead(testMerchant.uid, 'n1')).called(1);
+    await tester.tap(find.byKey(OrderDetailsPage.closeKey));
+    await tester.pumpAndSettle();
+    expect(find.text('Order CF0003034 updated'), findsOneWidget);
+
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Log out'));
     await tester.pumpAndSettle();
     expect(find.byKey(LoginPage.submitKey), findsOneWidget);
-    verify(() => rememberMe.clear()).called(1);
+    verifyInOrder([
+      () => push.unregister(testMerchant.uid),
+      () => repo.signOut(),
+      () => rememberMe.clear(),
+    ]);
+  });
+
+  testWidgets('a notification tapped before login opens after login', (
+    tester,
+  ) async {
+    when(() => primer.wasShown()).thenAnswer((_) async => true);
+    tester.view
+      ..physicalSize = const Size(1125, 2436)
+      ..devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const App());
+    await tester.pumpAndSettle();
+    getIt<DeepLinks>().openOrder('CF0003034');
+    await tester.pumpAndSettle();
+    // Not signed in: the link waits.
+    expect(find.byKey(LoginPage.submitKey), findsOneWidget);
+
+    await tester.enterText(find.byKey(LoginPage.emailKey), 'shop@example.com');
+    await tester.enterText(find.byKey(LoginPage.passwordKey), 'pw');
+    await tester.tap(find.byKey(LoginPage.submitKey));
+    await tester.pumpAndSettle();
+
+    expect(find.text('View Order Details'), findsOneWidget);
+    expect(getIt<DeepLinks>().pending, isNull);
+    // Closing the sheet leaves My Orders underneath.
+    await tester.tap(find.byKey(OrderDetailsPage.closeKey));
+    await tester.pumpAndSettle();
+    expect(find.text('My Orders'), findsWidgets);
   });
 
   testWidgets('wrong password shows the generic message', (tester) async {
