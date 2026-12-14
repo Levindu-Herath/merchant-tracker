@@ -5,6 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/error/result.dart';
 import '../../../../core/services/remember_me_store.dart';
+import '../../../../core/utils/logger.dart';
+import '../../../notifications/domain/push_registry.dart';
 import '../../domain/auth_repository.dart';
 import '../../domain/merchant_user.dart';
 
@@ -14,8 +16,13 @@ part 'auth_state.dart';
 /// App-wide session: restore at start, login, logout and session expiry.
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   /// Creates the bloc. Add [AuthStarted] to restore the saved session.
-  AuthBloc({required this._repository, required this._rememberMe})
-    : super(const AuthUnknown()) {
+  ///
+  /// [push] removes this device's FCM token on logout.
+  AuthBloc({
+    required this._repository,
+    required this._rememberMe,
+    required this._push,
+  }) : super(const AuthUnknown()) {
     on<AuthStarted>(_onStarted, transformer: droppable());
     on<LoginRequested>(_onLoginRequested, transformer: droppable());
     on<LogoutRequested>(_onLogoutRequested, transformer: droppable());
@@ -24,6 +31,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   final AuthRepository _repository;
   final RememberMeStore _rememberMe;
+  final PushRegistry _push;
 
   Future<void> _onStarted(AuthStarted event, Emitter<AuthState> emit) async {
     // Back to the splash spinner, e.g. after Retry on the offline screen.
@@ -70,8 +78,15 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     LogoutRequested event,
     Emitter<AuthState> emit,
   ) async {
-    // TODO(phase-4): delete this device's users/{uid}/fcmTokens document and
-    // call FirebaseMessaging.deleteToken() here, before signing out.
+    // Delete this device's token while still signed in: the rules only let
+    // the owner delete it. A failure must not keep the user signed in.
+    if (state case Authenticated(:final user)) {
+      if (await _push.unregister(user.uid) case Err(:final failure)) {
+        AppLogger.error(
+          'Removing the push token on logout failed: ${failure.runtimeType}',
+        );
+      }
+    }
     await _repository.signOut();
     await _rememberMe.clear();
     // Screen Cubits are factories, so dropping the user drops their state.

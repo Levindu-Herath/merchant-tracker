@@ -7,8 +7,10 @@ import 'package:merchant_tracker/core/error/result.dart';
 import 'package:merchant_tracker/features/auth/data/auth_repository_impl.dart';
 import 'package:merchant_tracker/features/auth/domain/merchant_user.dart';
 import 'package:merchant_tracker/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:merchant_tracker/features/notifications/domain/push_registry.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../notifications/notification_fixtures.dart';
 import '../../auth_fixtures.dart';
 
 const _login = LoginRequested(
@@ -20,8 +22,11 @@ const _login = LoginRequested(
 void main() {
   late MockAuthRepository repo;
   late MockRememberMeStore rememberMe;
+  late PushRegistry push;
 
   setUp(() {
+    push = MockPushRegistry();
+    when(() => push.unregister(any())).thenAnswer((_) async => const Ok(null));
     repo = MockAuthRepository();
     rememberMe = MockRememberMeStore();
     when(() => repo.signOut()).thenAnswer((_) async => const Ok<void>(null));
@@ -30,7 +35,8 @@ void main() {
     when(() => rememberMe.clear()).thenAnswer((_) async {});
   });
 
-  AuthBloc build() => AuthBloc(repository: repo, rememberMe: rememberMe);
+  AuthBloc build() =>
+      AuthBloc(repository: repo, rememberMe: rememberMe, push: push);
 
   group('LoginRequested', () {
     blocTest<AuthBloc, AuthState>(
@@ -107,17 +113,48 @@ void main() {
     );
   });
 
-  blocTest<AuthBloc, AuthState>(
-    'logout signs out and clears Remember Me',
-    build: build,
-    seed: () => const Authenticated(testMerchant),
-    act: (bloc) => bloc.add(const LogoutRequested()),
-    expect: () => [const Unauthenticated()],
-    verify: (_) {
-      verify(() => repo.signOut()).called(1);
-      verify(() => rememberMe.clear()).called(1);
-    },
-  );
+  group('LogoutRequested', () {
+    blocTest<AuthBloc, AuthState>(
+      'deletes the push token, then signs out and clears Remember Me',
+      build: build,
+      seed: () => const Authenticated(testMerchant),
+      act: (bloc) => bloc.add(const LogoutRequested()),
+      expect: () => [const Unauthenticated()],
+      verify: (_) {
+        // The token document can only be deleted while still signed in.
+        verifyInOrder([
+          () => push.unregister(testMerchant.uid),
+          () => repo.signOut(),
+          () => rememberMe.clear(),
+        ]);
+      },
+    );
+
+    blocTest<AuthBloc, AuthState>(
+      'still signs out when removing the token fails',
+      setUp: () =>
+          when(() => push.unregister(any()))
+              .thenAnswer((_) async => const Err(NoConnectionFailure())),
+      build: build,
+      seed: () => const Authenticated(testMerchant),
+      act: (bloc) => bloc.add(const LogoutRequested()),
+      expect: () => [const Unauthenticated()],
+      verify: (_) => verify(() => repo.signOut()).called(1),
+    );
+
+    blocTest<AuthBloc, AuthState>(
+      'without a session there is no token to remove',
+      build: build,
+      seed: () => const Unauthenticated(),
+      act: (bloc) => bloc.add(const LogoutRequested()),
+      // Already signed out, so the same state is not emitted again.
+      expect: () => <AuthState>[],
+      verify: (_) {
+        verifyNever(() => push.unregister(any()));
+        verify(() => repo.signOut()).called(1);
+      },
+    );
+  });
 
   group('SessionExpired', () {
     blocTest<AuthBloc, AuthState>(
@@ -176,6 +213,7 @@ void main() {
       AuthBloc buildReal() => AuthBloc(
         repository: AuthRepositoryImpl(remote),
         rememberMe: rememberMe,
+        push: push,
       );
 
       blocTest<AuthBloc, AuthState>(
