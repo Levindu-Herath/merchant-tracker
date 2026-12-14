@@ -78,6 +78,22 @@ abstract final class Formatters {
   static String colomboFileStamp(DateTime instant) =>
       _stamp.format(instant.toUtc().add(_colomboOffset));
 
+  static final DateFormat _time = DateFormat('h:mm a', 'en_US');
+  static final DateFormat _dayMonth = DateFormat('d MMM', 'en_US');
+
+  /// An arrival time in Colombo, lower-case: "4:30 pm" when it falls on
+  /// [now]'s Colombo date, otherwise with the day: "15 Dec, 4:30 pm".
+  static String colomboArrival(DateTime instant, {required DateTime now}) {
+    final local = instant.toUtc().add(_colomboOffset);
+    final today = now.toUtc().add(_colomboOffset);
+    final time = _time.format(local).toLowerCase();
+    final sameDay =
+        local.year == today.year &&
+        local.month == today.month &&
+        local.day == today.day;
+    return sameDay ? time : '${_dayMonth.format(local)}, $time';
+  }
+
   /// A weight in kilograms, as in the Figma: 1.0 becomes "1kg", 0.75
   /// becomes "0.75kg". At most two decimals, trailing zeros dropped.
   static String weight(double kg) {

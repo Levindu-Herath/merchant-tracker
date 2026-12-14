@@ -47,6 +47,10 @@ import '../../features/remarks/data/remark_data_source.dart';
 import '../../features/remarks/data/remark_repository_impl.dart';
 import '../../features/remarks/domain/remark_repository.dart';
 import '../../features/remarks/presentation/cubit/remarks_cubit.dart';
+import '../../features/tracking/data/tracking_remote_data_source.dart';
+import '../../features/tracking/data/tracking_repository_impl.dart';
+import '../../features/tracking/domain/tracking_repository.dart';
+import '../../features/tracking/presentation/cubit/tracking_cubit.dart';
 import '../config/env.dart';
 import '../error/result.dart';
 import '../network/dio_client.dart';
@@ -191,6 +195,17 @@ void configureDependencies() {
     )
     ..registerFactory<RemarksCubit>(
       () => RemarksCubit(getIt<RemarkRepository>()),
+    )
+    // Tracking
+    ..registerLazySingleton<TrackingRemoteDataSource>(
+      () => DioTrackingRemoteDataSource(getIt<Dio>()),
+    )
+    ..registerLazySingleton<TrackingRepository>(
+      () => TrackingRepositoryImpl(getIt<TrackingRemoteDataSource>()),
+    )
+    ..registerFactory<TrackingCubit>(
+      () =>
+          TrackingCubit(getIt<TrackingRepository>(), getIt<OrderRepository>()),
     )
     // Notifications
     ..registerLazySingleton<PushRegistry>(
