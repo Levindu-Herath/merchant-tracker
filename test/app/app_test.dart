@@ -107,10 +107,10 @@ void main() {
         .thenAnswer((_) async => const Ok(testSummary));
     when(() => dashboard.getStatusSummary())
         .thenAnswer((_) async => Ok(testStatusRows()));
+    final orders = _MockOrderRepository();
     getIt
       ..registerFactory(() => DashboardCubit(dashboard))
-      ..registerFactory(() => StatusStatsCubit(dashboard));
-    final orders = _MockOrderRepository();
+      ..registerFactory(() => StatusStatsCubit(dashboard, orders));
     when(() => orders.watchStatuses(any())).thenAnswer(
       (_) => Stream.value(const Ok({'CF0003034': OrderStatus.delivered})),
     );

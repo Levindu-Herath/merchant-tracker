@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import 'order_status.dart';
+import 'order_summary.dart';
 
 /// Full order details, as on View Order Details.
 class Order extends Equatable {
@@ -50,6 +51,16 @@ class Order extends Equatable {
     createdAt: createdAt,
     merchant: merchant,
     customer: customer,
+  );
+
+  /// The list row for this order, for orders the list did not return.
+  OrderSummary toSummary() => OrderSummary(
+    id: id,
+    status: status,
+    customerName: customer.name,
+    destinationCity: customer.destinationCity,
+    codCents: codCents,
+    createdAt: createdAt,
   );
 
   @override

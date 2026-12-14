@@ -127,7 +127,16 @@ GoRouter createRouter(AuthBloc authBloc) {
           GoRoute(
             path: 'status',
             builder: (context, state) => BlocProvider(
-              create: (_) => getIt<StatusStatsCubit>()..load(),
+              create: (_) {
+                final cubit = getIt<StatusStatsCubit>();
+                // Counts come from the live statuses, as on My Orders.
+                if (authBloc.state case Authenticated(:final user)) {
+                  cubit.load(merchantId: user.merchantId);
+                } else {
+                  cubit.load();
+                }
+                return cubit;
+              },
               child: const StatusStatsPage(),
             ),
           ),

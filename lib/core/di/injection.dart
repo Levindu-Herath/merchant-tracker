@@ -134,7 +134,10 @@ void configureDependencies() {
       () => DashboardCubit(getIt<DashboardRepository>()),
     )
     ..registerFactory<StatusStatsCubit>(
-      () => StatusStatsCubit(getIt<DashboardRepository>()),
+      () => StatusStatsCubit(
+        getIt<DashboardRepository>(),
+        getIt<OrderRepository>(),
+      ),
     )
     // Orders
     ..registerLazySingleton<OrderRemoteDataSource>(
