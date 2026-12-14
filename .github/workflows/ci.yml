@@ -33,8 +33,8 @@ jobs:
           channel: stable
           cache: true
 
-      # No secrets: the example config is enough to build, and the mock
-      # server URL is public.
+      # No secrets: env/example.json holds the public Postman mock URL, so
+      # the CI APK talks to the live mock.
       - name: Write env/ci.json
         run: cp env/example.json env/ci.json
 
